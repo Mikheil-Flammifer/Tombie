@@ -37,7 +37,16 @@ The [runner scene](../game/player/runner.tscn) owns its body collider, a replace
 | `jump`, `restart`, `play_again` | Space, R, Enter |
 | `ui_cancel` | Esc |
 
-Mouse motion supplies continuous camera deltas. The overhead scene keeps the most recently pressed direction. The third-person scene uses a normalized input vector.
+Mouse motion supplies continuous camera deltas. The overhead scene keeps the most recently pressed direction. The third-person scene starts on forward, steering or jump. It ignores reverse. The left stick and D-pad share the directional actions. See the [control table](../README.md#play-the-3d-maze) for gamepad buttons.
+
+### Using the runner in the movement course
+
+Instance [runner.tscn](../game/player/runner.tscn) on a World collider. Put its origin at floor height and call `reset_at(spawn)` on restart. Call one movement method per physics tick.
+
+- `run_forward(steer, jump, delta)` drives the current game. Pass a steering value from −1 (left) to +1 (right) and a jump press for one tick. Zero steering keeps the runner moving at 6 m/s. The runner turns its heading and the current camera follows.
+- `move(input, jump, delta, camera_yaw)` supports free movement for isolated controller tests. The input is a two-axis vector. The optional world yaw is in radians and defaults to the runner’s heading. Use zero input while waiting for a run to start.
+
+The runner accepts a jump for 100 ms after stepping off a ledge and remembers a press for 120 ms before landing. At 60 physics ticks per second the [movement test](../tests/player_movement.gd) measured 1.26 m of height and 4.10 m of forward travel on level ground at full speed. Allow extra clearance when placing obstacles.
 
 ### 3D collision layers
 
@@ -77,6 +86,6 @@ The clock starts on movement or jump. The current gate ends the run once all rel
 ## Testing and version control
 
 1. Use a focused branch for a feature or fix. Define an observable acceptance check and add a regression test when fixing a defect.
-2. Run the [three headless suites](../README.md#automated-checks). Use fixed physics steps for route tests. Verify visual changes with F5, including wall clearance, jumping and restart. Use F6 for the original maze.
+2. Run the [headless suites](../README.md#automated-checks). Use fixed physics steps for route tests. Verify visual changes with F5, including wall clearance, jumping and restart. Use F6 for the original maze.
 3. Review `git status --short`, `git diff` and `git diff --cached --check`. Commit scripts with their Godot-generated `.gd.uid` files, scenes, related tests and relevant documentation. Keep caches, credentials and local builds out of Git.
 4. Give each commit one clear purpose. Record the test outcome in the change description. Check the [workflow](../.github/workflows/godot.yml) after pushing and tag only verified [milestones](ROADMAP.md#proposed-git-milestones). Capture useful JetBrains workflow evidence in the [case study](../AI_SHOWCASE.md).

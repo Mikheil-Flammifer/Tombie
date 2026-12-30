@@ -41,7 +41,7 @@ func _collect(body: Node3D, area: Area3D) -> void:
 func restart() -> void:
 	run = EscapeRun.new(pickups.size())
 	_result_time = 0.0
-	_wait_for_release = _movement() != Vector2.ZERO
+	_wait_for_release = _start_input_held()
 	runner.reset_at(maze.spawn)
 	for area in pickups:
 		area.show()
@@ -60,8 +60,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		runner.look(event.screen_relative * 0.0026)
 
 
-func _movement() -> Vector2:
-	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+func _start_input_held() -> bool:
+	return (Input.is_action_pressed(&"move_forward") or Input.is_action_pressed(&"jump")
+			or Input.is_action_pressed(&"move_left") or Input.is_action_pressed(&"move_right"))
 
 
 func _physics_process(delta: float) -> void:
@@ -70,17 +71,21 @@ func _physics_process(delta: float) -> void:
 		if _result_time >= 8.0:
 			restart()
 		return
-	var direction := _movement()
 	if _wait_for_release:
-		_wait_for_release = direction != Vector2.ZERO
-		direction = Vector2.ZERO
+		_wait_for_release = _start_input_held()
+		runner.move(Vector2.ZERO, false, delta)
+		return
 	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 	runner.look(look * delta * 2.4)
 	var jump := Input.is_action_just_pressed(&"jump")
-	run.advance(delta, direction != Vector2.ZERO or jump)
+	var steer := Input.get_axis(&"move_left", &"move_right")
+	run.advance(delta, Input.is_action_pressed(&"move_forward") or steer != 0.0 or jump)
+	if run.state == EscapeRun.State.READY:
+		runner.move(Vector2.ZERO, false, delta)
+		return
 	if run.finished():
 		return
-	runner.move(direction, jump, delta)
+	runner.run_forward(steer, jump, delta)
 	if runner.position.distance_to(maze.gate) < 2.3:
 		run.try_escape()
 		if not run.finished():

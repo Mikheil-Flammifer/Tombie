@@ -13,6 +13,7 @@ radius = 0.24
 [node name="Runner" type="CharacterBody3D"]
 collision_layer = 2
 collision_mask = 1
+floor_constant_speed = true
 floor_snap_length = 0.24
 script = ExtResource("1")
 

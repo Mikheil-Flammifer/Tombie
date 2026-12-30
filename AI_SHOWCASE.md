@@ -17,3 +17,7 @@ I could repeat all eighteen routes after a layout change with one command. When 
 I wanted the player to see a human adventurer running between stone walls. With Codex through JetBrains Air, we added an articulated runner and a collision-aware camera. A first rendered pass showed a washed-out floor and torches hanging in midair. We adjusted sunlight and gave the courtyard torches stone pedestals.
 
 The original grid tests still passed when the new typing rules exposed a compilation error in the HUD. The tests never loaded it. We added [scene checks](tests/foundation.gd) and a [third-person route test](tests/tomb.gd) that moves through both branches using camera-relative controls. A local run collected all three relics and reached the exit with 90.55 seconds left. That gives us a repeatable route for testing geometry changes. We still need first-time players to tell us whether the landmarks are clear.
+
+## Testing a runner who cannot stop
+
+Our team chose continuous running. When Codex added momentum, the old route test missed a turn because it snapped the character to a new heading at each waypoint. We changed the test to steer before corners and loop through the outer corridors. With a single forward press and steering inputs, it collected all three relics and escaped in 38.57 seconds. The new route is longer, so the two times measure different paths. A separate [jump test](tests/player_movement.gd) gave our level designer a repeatable 4.10 m running jump to work with.

@@ -18,7 +18,10 @@ Work through the [roadmap](ROADMAP.md#third-person-build-order) one playable cha
 ## 2. Player movement and camera
 
 - [ ] Build a straight corridor, a low obstacle, a right-angle bend and a T-junction from simple shapes with collision.
-- [x] Add a `CharacterBody3D` runner. Implement camera-relative WASD movement, gravity, Space to jump and R to reset.
+- [x] Add automatic running, continuous steering, gravity, wall collision and instant restart to the `CharacterBody3D` runner.
+- [x] Blend idle, running, rising, falling and landing poses. Test jump buffering, ledge jumps and air control.
+- [x] Test keyboard and simulated gamepad bindings. Record [jump measurements and controller usage](TECHNICAL_DESIGN.md#using-the-runner-in-the-movement-course).
+- [ ] Playtest analog steering and button placement with a physical controller.
 - [x] Mount a `Camera3D` on a `SpringArm3D`.
 - [ ] Compare mouse steering with assisted turns using the [v0.2 playtest](GAME_DESIGN.md#v02-playtest).
 

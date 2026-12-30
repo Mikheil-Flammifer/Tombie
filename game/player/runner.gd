@@ -2,22 +2,37 @@ extends CharacterBody3D
 
 const Adventurer = preload("res://game/player/adventurer.gd")
 const SPEED := 6.0
+const ACCELERATION := 40.0
+const BRAKING := 55.0
+const AIR_ACCELERATION := 12.0
+const TURN_SPEED := 3.1
+const STEER_RESPONSE := 12.0
 const GRAVITY := 22.0
 const JUMP_SPEED := 7.25
+const COYOTE_TIME := 0.10
+const JUMP_BUFFER := 0.12
 const START_PITCH := -0.155
 
 @onready var model: Adventurer = $Adventurer
 @onready var pivot: Node3D = $Pivot
 @onready var arm: SpringArm3D = $Pivot/Arm
 
+var _steering := 0.0
+var _grace_left := 0.0
+var _jump_left := 0.0
+
 
 func reset_at(spawn: Vector3) -> void:
 	position = spawn
 	rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
+	_steering = 0.0
+	_grace_left = 0.0
+	_jump_left = 0.0
 	pivot.rotation.x = START_PITCH
 	model.rotation.y = 0.0
-	model.animate(0.0, 0.0, false)
+	model.visible = true
+	model.reset_pose()
 	reset_physics_interpolation()
 
 
@@ -26,19 +41,46 @@ func look(motion: Vector2) -> void:
 	pivot.rotation.x = clampf(pivot.rotation.x - motion.y, -0.79, 0.24)
 
 
-func move(input: Vector2, jump: bool, delta: float) -> void:
-	var direction := basis * Vector3(input.x, 0, input.y)
-	velocity.x = direction.x * SPEED
-	velocity.z = direction.z * SPEED
-	if jump and is_on_floor():
-		velocity.y = JUMP_SPEED
-	else:
-		velocity.y -= GRAVITY * delta
+## The tomb uses continuous forward motion. Steering changes heading, never throttle.
+func run_forward(steer: float, jump: bool, delta: float) -> void:
+	_steering = move_toward(_steering, clampf(steer, -1, 1), STEER_RESPONSE * delta)
+	rotate_y(-_steering * TURN_SPEED * delta)
+	move(Vector2.UP, jump, delta)
+
+
+## Call once per physics tick. A separate camera rig can supply its world yaw.
+func move(input: Vector2, jump: bool, delta: float, camera_yaw: float = global_rotation.y) -> void:
+	var desired := input.limit_length().rotated(-camera_yaw) * SPEED
+	var horizontal := Vector2(velocity.x, velocity.z)
+	var rate := BRAKING if desired.is_zero_approx() else ACCELERATION
+	if not is_on_floor():
+		rate = AIR_ACCELERATION
+	horizontal = horizontal.move_toward(desired, rate * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
+	_update_jump(jump, delta)
+	var impact_speed := maxf(-velocity.y, 0.0) if not is_on_floor() else 0.0
 	move_and_slide()
-	if input.length_squared() > 0.01:
-		var facing := atan2(-input.x, -input.y)
-		model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-16.0 * delta))
+
 	var actual := get_real_velocity()
 	var speed := Vector2(actual.x, actual.z).length()
-	model.animate(delta, clampf(speed / SPEED, 0, 1), not is_on_floor())
+	if speed > 0.1:
+		var facing := atan2(-actual.x, -actual.z) - global_rotation.y
+		model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-16.0 * delta))
+	model.animate(delta, clampf(speed / SPEED, 0, 1), velocity.y, is_on_floor(), impact_speed)
 	model.visible = arm.get_hit_length() > 0.85
+
+
+func _update_jump(pressed: bool, delta: float) -> void:
+	if is_on_floor():
+		_grace_left = COYOTE_TIME
+	else:
+		_grace_left = maxf(0.0, _grace_left - delta)
+	_jump_left = JUMP_BUFFER if pressed else maxf(0.0, _jump_left - delta)
+	# Consume both windows together so the jump itself cannot grant a second one.
+	if _jump_left > 0 and _grace_left > 0:
+		velocity.y = JUMP_SPEED
+		_grace_left = 0.0
+		_jump_left = 0.0
+	else:
+		velocity.y -= GRAVITY * delta

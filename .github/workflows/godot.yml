@@ -38,4 +38,5 @@ jobs:
           check_godot --script res://tests/check.gd
           check_godot --script res://tests/foundation.gd
           check_godot --script res://tests/movement_playground.gd
+          check_godot --fixed-fps 60 --script res://tests/player_movement.gd
           check_godot --fixed-fps 60 --script res://tests/tomb.gd

@@ -36,9 +36,9 @@ There are two rounds for the initial game. A third round is a possible future ad
 
 ## Current project and gap
 
-The repository contains a playable Godot third-person prototype with a runner, jump, camera, stone maze, minimap, three collectible relics, one gate, a timer and a result screen. It currently uses player-controlled movement rather than automatic running. An earlier separate overhead prototype includes skeletons and traps; those features are not yet part of the third-person game. See the [README](../README.md) for how to run both prototypes.
+The playable third-person prototype now runs automatically after the first input. It supports smooth steering, jumping and keyboard and gamepad bindings. The demo still has a fixed stone maze, full minimap, three relics, one gate, a timer and a result screen. The earlier overhead prototype includes skeletons and traps. See the [README](../README.md) for controls and launch instructions.
 
-The concept still needs automatic running and smooth steering, controller support, the third-person skeleton chase and traps, immediate dead-end defeat, nearby-only mapping, maze variation, multiple first-stage exits and distinct playable second mazes. The existing prototype's relic requirement and scoring are not settled requirements for the new design.
+The concept still needs physical controller playtesting, the third-person skeleton chase and traps, immediate dead-end defeat, nearby-only mapping, maze variation, multiple first-stage exits and distinct playable second mazes. The existing prototype's relic requirement and scoring are not settled requirements for the new design.
 
 ## Open design questions
 
