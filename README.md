@@ -4,6 +4,8 @@ A two-minute maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.d
 
 ![Tombie’s first maze with three gates, two skeletons and a hooded runner](docs/first-maze.png)
 
+The [development roadmap](docs/ROADMAP.md) tracks the ten phases from concept to booth release, including playtest targets and the hackathon submission checklist.
+
 ## Play
 
 1. Download [Godot Engine](https://godotengine.org/download/) Standard. The prototype was tested with Godot 4.7.2 on Windows.
