@@ -126,10 +126,12 @@ Merge reviewed camera and runner interface work into `main` one at a time. **Mik
 
 ### Mikheil — `mikheil`
 
-- [ ] Implement a reusable skeleton pursuer that receives a player target and a navigation/path source; do not hard-code a particular level scene.
-- [ ] Expose tunable chase speed and catch distance, plus a single catch event. Test bends, ramp navigation, delayed runner progress, catch once and reset.
-- [ ] In Blender, block out an original skeleton with a clear silhouette. Set the scale against the agreed runner height; prepare a simple reusable rig and running/chase animation if time permits. A placeholder mesh is acceptable until mechanics work.
-- [ ] Export a first modular tomb kit for testing: straight wall, floor, corner and ramp. Provide Blender source and exports, consistent 5 m module alignment and documented pivots. Konstantine supplies the exact connection and collision requirements.
+- [x] Implement a [reusable skeleton pursuer](../game/enemies/skeleton_pursuer.gd) that receives a player target and a navigation callback.
+- [x] Expose tunable chase speed and catch distance, plus a single catch event. [Test](../tests/skeleton_pursuit.gd) bends, ramps, delayed progress, a single catch and reset.
+- [x] Model a 1.80 m [skeleton in Blender](../art/source/skeleton.blend) with a reusable rig and running animation.
+- [x] Export a [modular tomb kit](../art/README.md#modular-tomb-kit) for testing with Blender source, 5 m modules and documented pivots. Check placement against Konstantine's greybox dimensions.
+
+See the [standalone replay, path contract and test results](SKELETON_CHASE.md) for handoff. Joint integration and acceptance are still open.
 
 ### Handoff and acceptance
 

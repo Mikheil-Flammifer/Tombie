@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/chase_preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/player/runner_body.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/enemies/skeleton_pursuer.tscn" id="3"]
+
+[sub_resource type="Environment" id="Lighting"]
+background_mode = 1
+background_color = Color(0.055, 0.044, 0.065, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.80, 0.81, 1, 1)
+ambient_light_energy = 0.44
+
+[node name="ChasePreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Runner" parent="." instance=ExtResource("2")]
+
+[node name="Pursuer" parent="." instance=ExtResource("3")]
+
+[node name="Camera" type="Camera3D" parent="."]
+environment = SubResource("Lighting")
+fov = 54.0
+current = true
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-51, -26, 0)
+light_color = Color(1, 0.885, 0.74, 1)
+light_energy = 0.63
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="RampLight" type="OmniLight3D" parent="."]
+position = Vector3(1.5, 3.6, -10)
+light_color = Color(1, 0.56, 0.19, 1)
+light_energy = 2.1
+omni_range = 8.0
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 26.0
+theme_override_colors/font_outline_color = Color(0.045, 0.031, 0.039, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 22
