@@ -1,5 +1,6 @@
 .godot/
 builds/
+/docs/first-maze.png
 export_credentials.cfg
 *.tmp
 Download-Rider.cmd

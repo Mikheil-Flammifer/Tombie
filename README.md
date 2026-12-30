@@ -2,8 +2,6 @@
 
 A two-minute maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.devpost.com/details/submission-specifics), Category 3. This first playable prototype covers **one maze**. Each of the three gates ends the run and reveals a planned destination for stage two.
 
-![Tombie’s first maze with three gates, two skeletons and a hooded runner](docs/first-maze.png)
-
 **Planned next build** — [Third-person 3D](docs/GAME_DESIGN.md) starts with running and jumping through a tomb corridor with a camera behind the player. The [development roadmap](docs/ROADMAP.md) covers the later traps, skeleton pursuit, route minimap and hackathon release.
 
 ## Play the current 2.5D prototype
