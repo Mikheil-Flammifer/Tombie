@@ -14,22 +14,24 @@ const JUMP_BUFFER := 0.12
 const START_PITCH := -0.155
 
 @onready var model: Adventurer = $Adventurer
-@onready var pivot: Node3D = $Pivot
-@onready var arm: SpringArm3D = $Pivot/Arm
+# Only the original tomb scene includes the built-in view.
+@onready var pivot: Node3D = get_node_or_null("Pivot")
+@onready var arm: SpringArm3D = get_node_or_null("Pivot/Arm")
 
 var _steering := 0.0
 var _grace_left := 0.0
 var _jump_left := 0.0
 
 
-func reset_at(spawn: Vector3) -> void:
+func reset_at(spawn: Vector3, yaw: float = 0.0) -> void:
 	position = spawn
-	rotation = Vector3.ZERO
+	rotation = Vector3(0, yaw, 0)
 	velocity = Vector3.ZERO
 	_steering = 0.0
 	_grace_left = 0.0
 	_jump_left = 0.0
-	pivot.rotation.x = START_PITCH
+	if pivot:
+		pivot.rotation.x = START_PITCH
 	model.rotation.y = 0.0
 	model.visible = true
 	model.reset_pose()
@@ -37,6 +39,8 @@ func reset_at(spawn: Vector3) -> void:
 
 
 func look(motion: Vector2) -> void:
+	if not pivot:
+		return
 	rotate_y(-motion.x)
 	pivot.rotation.x = clampf(pivot.rotation.x - motion.y, -0.79, 0.24)
 
@@ -68,7 +72,8 @@ func move(input: Vector2, jump: bool, delta: float, camera_yaw: float = global_r
 		var facing := atan2(-actual.x, -actual.z) - global_rotation.y
 		model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-16.0 * delta))
 	model.animate(delta, clampf(speed / SPEED, 0, 1), velocity.y, is_on_floor(), impact_speed)
-	model.visible = arm.get_hit_length() > 0.85
+	if arm:
+		model.visible = arm.get_hit_length() > 0.85
 
 
 func _update_jump(pressed: bool, delta: float) -> void:
