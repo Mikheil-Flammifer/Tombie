@@ -42,4 +42,6 @@ jobs:
           check_godot --fixed-fps 60 --script res://tests/player_movement.gd
           check_godot --fixed-fps 60 --script res://tests/camera_collision.gd
           check_godot --fixed-fps 60 --script res://tests/playground_integration.gd
+          check_godot --fixed-fps 60 --script res://tests/skeleton_pursuit.gd
+          check_godot --fixed-fps 60 --script res://tests/trap_trial.gd
           check_godot --fixed-fps 60 --script res://tests/tomb.gd

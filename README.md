@@ -23,6 +23,10 @@ Gold markers on the north-up map disappear as you collect relics. The white arro
 
 Open [movement_playground.tscn](game/movement_playground.tscn) and press **F6**, or run `godot --path . res://game/movement_playground.tscn`. Tap W, turn right at the first bend, then left at the junction to reach both jump blocks and the narrow passage. The [course notes](docs/MOVEMENT_PLAYGROUND.md) explain the camera controls and playtest route. **F5** still starts the tomb.
 
+### Trap run
+
+Open [trap_trial.tscn](game/trap_trial.tscn) and press **F6**, or run `godot --path . res://game/trap_trial.tscn`. Tap W to start. Jump over the spikes, dodge or jump the pressure plate, then jump both gaps to reach the turquoise line. Use Space or the south button to jump and R or the north button to restart. [Trial notes](docs/TRAP_TRIAL.md) cover the timings, local view and handoff.
+
 ### Overhead maze
 
 The earlier [overhead scene](game/main.tscn) remains playable with **F6** or `godot --path . res://game/main.tscn`. Use WASD or arrows to collect the three keys and escape through any gate. Skeletons, timed spikes and hearts currently belong to this scene.
@@ -33,18 +37,21 @@ The [game idea](docs/GAME_IDEA.md) records the current direction for the hackath
 
 ## Automated checks
 
-Run these from the project root. The [GitHub workflow](.github/workflows/godot.yml) runs the same suites on pushes and pull requests.
+Run these from the project root. The first command imports the Blender exports on a fresh checkout. The [GitHub workflow](.github/workflows/godot.yml) runs the same suites on pushes and pull requests.
 
 ```sh
+godot --headless --path . --editor --quit-after 240
 godot --headless --path . --script res://tests/check.gd
 godot --headless --path . --script res://tests/foundation.gd
 godot --headless --path . --script res://tests/movement_playground.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/player_movement.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/camera_collision.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/playground_integration.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/skeleton_pursuit.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/trap_trial.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/tomb.gd
 ```
 
-The suites cover 18 routes through the overhead maze, scene and collision settings, playground geometry, movement and jump timing, camera collision and recovery, a run through the integrated playground and a complete third-person escape.
+The suites cover 18 routes through the overhead maze, scene settings, the playground, movement, camera collision, pursuit, trap avoidance, falls, restart and a complete third-person escape.
 
 [MIT license](LICENSE)

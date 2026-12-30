@@ -19,7 +19,21 @@ The figure is a static reference for proportions and costume. Both playable scen
 
 The skeleton and stone modules are original Tombie models made in Blender with solid materials. They use no third-party assets or texture images and share the [project licence](../LICENSE).
 
-The guard has 4,840 triangles and a 15-bone armature with rigid weights. Rest height is 1.80 m. The feet define the origin. Blender +Y maps to Godot −Z. The in-place `Chase-loop` action spans frames 1–17 at 24 fps. Export the armature and mesh together as GLB with actions enabled and Y up. Godot imports the clip as looping `Chase`. The [pursuer](../game/enemies/skeleton_pursuer.gd) controls translation and scales playback by actual speed. Its capsule is 1.80 m high with a 0.32 m radius. The catch pose currently freezes the run cycle.
+The guard has 4,840 triangles and a 15-bone armature with rigid weights. Rest height is 1.80 m. The feet define the origin. Blender +Y maps to Godot −Z. At 24 fps the in-place `Chase-loop` action spans frames 1–17 and the reaching `Catch` action spans frames 1–21. Export the armature and mesh together as GLB with all actions enabled and Y up. Godot imports looping `Chase` and one-shot `Catch`. The [pursuer](../game/enemies/skeleton_pursuer.gd) controls translation and scales the run cycle by actual speed. Its capsule is 1.80 m high with a 0.32 m radius.
+
+## Trap models
+
+[Blender 5.3 source](source/traps.blend) · [Godot exports](../game/art/traps/) · [Placement and tests](../docs/TRAP_TRIAL.md)
+
+Original Tombie geometry and solid materials under the [project licence](../LICENSE). No third-party assets or image textures. The three assemblies are displayed side by side. For a selected-object GLB export, move the entire assembly to the centre by the offset below, preserve relative object positions and names, export with Y up and undo the move.
+
+| Assembly | Blender X adjustment | Objects | Triangles |
+| --- | ---: | --- | ---: |
+| Spikes | +5.6 m | Sockets, SpikeLight, Teeth | 3,972 |
+| Wall arrow | 0 m | Frame, Plate, ArrowLight, Launcher, Bolt | 812 |
+| Pit | −5.6 m | Rim, RimLight | 260 |
+
+The origin is on the walking surface. The bolt's origin is its tip. Godot moves the teeth, plate and bolt and animates the warning material on each instance. Keep their transforms intact.
 
 ## Modular tomb kit
 

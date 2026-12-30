@@ -150,10 +150,11 @@ See the [standalone replay, path contract and test results](SKELETON_CHASE.md) f
 
 ### Mikheil — `mikheil`
 
-- [ ] Agree on a first trap and its consequence with Konstantine. Build at least one reusable trap with an obvious warning, active state and reset; the player can avoid it at running speed, including by jumping where appropriate.
-- [ ] Expose trap events and tunable timings. A trap must not grant the player a voluntary brake; if it impedes progress, the skeleton can close the gap. Do not invent a final health or instant-death rule without agreement.
-- [ ] In Blender, create an original matching trap model with separate moving parts or animation as needed. Align its warning and collision volume with the Godot trap.
-- [ ] Develop the skeleton's basic run and catch animations, then import and validate them on the actual Godot character scale.
+- [x] Build reusable [spikes, pressure-plate arrows and pits](TRAP_TRIAL.md) with visible warnings, avoidance and restart.
+- [x] Expose trap events and tunable timings. Spikes and arrows cause a brief stumble. Falling through the floor ends the trial.
+- [x] Create [Blender trap assemblies](../art/README.md#trap-models) with separate moving parts aligned to the collision queries.
+- [x] Develop the skeleton's run and catch animations, then import and check them at the runner's scale.
+- [ ] Review the trial settings with Konstantine and playtest the combined maze with a new player.
 
 ### Handoff and acceptance
 
