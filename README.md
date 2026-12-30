@@ -4,9 +4,9 @@ A two-minute maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.d
 
 ![Tombie’s first maze with three gates, two skeletons and a hooded runner](docs/first-maze.png)
 
-The [development roadmap](docs/ROADMAP.md) tracks the ten phases from concept to booth release, including playtest targets and the hackathon submission checklist.
+**Planned next build** — [Third-person 3D](docs/GAME_DESIGN.md) starts with running and jumping through a tomb corridor with a camera behind the player. The [development roadmap](docs/ROADMAP.md) covers the later traps, skeleton pursuit, route minimap and hackathon release.
 
-## Play
+## Play the current 2.5D prototype
 
 1. Download [Godot Engine](https://godotengine.org/download/) Standard. The prototype was tested with Godot 4.7.2 on Windows.
 2. Clone the repository or extract the source ZIP. Import `project.godot` in Godot and press **F5**. With Godot on your PATH, you can also run `godot --path .` from the project directory.

@@ -2,16 +2,33 @@
 
 - **Starting point** — December 30, 2026
 - **Current build** — [First playable maze](https://github.com/Mikheil-Flammifer/Tombie/commit/71e298b)
-- **Next milestone** — A small 2.5D dungeon that feels good to move through
+- **Next milestone** — [v0.2 third-person foundation](GAME_DESIGN.md#v02-playtest), one runner and a chase camera in a 3D tomb corridor
 
-The prototype has one maze, two pursuing skeletons, timed spikes, three keys and three gates. Each gate ends the run. The second locations, final art and release build are future work. Keep development focused on the first maze until movement, camera and pursuit work well together.
+The playable 2.5D prototype has one maze, two pursuing skeletons, timed spikes, three keys and three gates. Each gate ends the run. Keep this scene available as a reference while developing the new third-person version in a separate Godot scene.
+
+## Third-person build order
+
+Use the [3D game design](GAME_DESIGN.md) for proposed mechanics and tuning values. The steps below describe the order of implementation. The development phases that follow cover planning, review, testing and release.
+
+| Step | Work | Ready to move on when… |
+| --- | --- | --- |
+| 1. Third-person foundation | Character, camera, collisions, jump, corridor, corner and junction | The player can turn and jump without losing sight of the landing area |
+| 2. Visual direction | Polish one corridor with stone, torchlight and cool shadows | The runner, floor and exits are readable in motion |
+| 3. Modular tomb | Build reusable floors, walls, bends, chambers and gates | Modules fit together and agree with the maze layout data |
+| 4. Traps | Implement wall arrows triggered by a stone plate and opening pits | The player can anticipate, avoid and recover from each hazard |
+| 5. Skeleton pursuit | Add navigation, attack warnings and trap interactions | A pursuer can follow the player around corners and react to traps |
+| 6. First maze | Handcraft alternate routes and place hazards and exits | Each gate is reachable under pursuit |
+| 7. Minimap and HUD | Show position, facing, routes, health, time and score | A newcomer can choose an exit and recover from a wrong turn |
+| 8. Second locations | Connect each gate to its own challenge | Each branch can be completed within the shared two-minute limit |
+| 9. Polish | Refine animation, audio, effects, camera and results | The full run is understandable even with the sound off |
+| 10. Booth release | Verify reset, scores, performance, export and submission | A new player can start without staff intervention |
 
 ## Development overview
 
 | Phase | Status | Completion milestone |
 | --- | --- | --- |
 | 1. Concept and vision | In progress | Agree on the player fantasy, audience and scope |
-| 2. Game design | Planned | Document the rules and success conditions |
+| 2. Game design | [First draft](GAME_DESIGN.md) | Validate the rules and success conditions in playtests |
 | 3. Art direction | Planned | Choose a readable camera, character and environment style |
 | 4. Technical architecture | Started | Establish clear boundaries between game systems |
 | 5. Prototyping and grayboxing | First prototype playable | A newcomer can navigate, evade and escape |
@@ -27,9 +44,9 @@ Tombie is a single-player arcade maze escape for PC, built in Godot with JetBrai
 
 ### Core loop
 
-1. Enter the tomb and find the objectives.
-2. Read the maze, dodge skeletons and time movement past hazards.
-3. Unlock three gates and choose a route.
+1. Run into the Forgotten Tomb with the camera behind the character.
+2. Evade skeletons, trigger arrow plates and jump over opening pits.
+3. Use the bottom-right minimap to choose one of the escape routes. Test direct access to gates with optional treasure along the way.
 4. In the planned second stage, complete the chosen location before the shared clock expires.
 5. Escape or lose, see the score and hand the controls to the next player.
 
@@ -45,7 +62,7 @@ Tombie is a single-player arcade maze escape for PC, built in Godot with JetBrai
 
 ### Scope
 
-- **Essential for the full concept** — responsive movement, skeleton pursuit, obstacles, traps, three exits, three second-stage locations, a shared two-minute timer, scoring, clear results and reliable reset.
+- **Essential for the full concept** — third-person movement, jumping, skeleton pursuit, pressure plates, opening pits, a route minimap, two or three exits to distinct second-stage locations, a shared two-minute timer, scoring, clear results and reliable reset.
 - **High priority after the core works** — animations, environmental effects, original audio, offline leaderboard, difficulty progression and distinctive route mechanics.
 - **Optional** — skins, procedural generation, additional enemy types, achievements, abilities and daily challenges.
 
@@ -53,7 +70,7 @@ Before expanding scope, decide who Tombie is, why the skeletons are pursuing the
 
 ## 2. Game design document
 
-Use the planned `docs/GAME_DESIGN.md` to record rules, tuning values and the reasons for changes. Keep the running game and the design document in sync.
+The [game design document](GAME_DESIGN.md) describes the planned third-person version. Keep the prototype measurements below as a baseline for comparing playtests.
 
 ### Player and controls
 
@@ -89,6 +106,8 @@ Every hazard should have a readable sequence of inactivity, warning, danger and 
 
 | Hazard | Warning | Consequence |
 | --- | --- | --- |
+| Pressure plate and wall arrows | Stone sinks, launcher openings move | Arrows cross the corridor after a delay |
+| Opening pit | Floor shakes and sheds dust | Jump, change path or fall and recover at a safe spot |
 | Floor spikes, implemented | Yellow outline and exclamation mark | Damage while raised |
 | Falling stones | Ground shadow | Damage or temporary blockage |
 | Swinging blades | Visible swing path | Damage |
@@ -97,13 +116,13 @@ Every hazard should have a readable sequence of inactivity, warning, danger and 
 
 ### Route progression
 
-The first maze is the Catacombs. The table uses the names displayed in the current build. The location themes, mechanics and relative difficulty are proposals to test.
+The proposed first 3D maze is the Forgotten Tomb. The current prototype labels and their proposed destinations are shown together to keep the two versions clear.
 
-| Gate | Planned second location | Challenge | Difficulty |
+| Current gate | Proposed 3D destination | Challenge | Difficulty |
 | --- | --- | --- | --- |
-| Green | Moss Garden, overgrown ruins | Navigate natural obstacles | Easy |
-| Blue | Frost Vault | Control movement on sliding surfaces | Medium |
-| Red | Ember Pit, a burning temple | Time crossings between moving hazards | Hard |
+| Green · Moss Garden | Overgrown Ruins | Navigate roots, vines and pits | Easy |
+| Blue · Frost Vault | Flooded Catacombs | Cross narrow bridges and platforms | Medium |
+| Red · Ember Pit | Burning Temple | Time crossings between fire jets and crushers | Hard |
 
 Each route should offer a different decision or skill challenge. Make the risks visible before the player enters the gate.
 
@@ -127,7 +146,7 @@ The prototype awards 100 points per key, 500 for escaping, 10 per remaining seco
 
 ## 3. Art direction and visual research
 
-The prototype combines 3D geometry with pixel characters. Explore stylized low-poly environments, expressive characters and atmospheric lighting as a possible final direction.
+The prototype combines 3D geometry with pixel characters. The new direction is a stylized 3D tomb with expressive characters, warm torchlight and cool shadows. Use the following alternatives as visual references when comparing production effort.
 
 | Approach | Strength | Estimated effort |
 | --- | --- | --- |
@@ -139,7 +158,7 @@ The prototype combines 3D geometry with pixel characters. Explore stylized low-p
 
 ### Camera experiments
 
-Compare top-down, angled orthographic, isometric and follow-camera views on the same corridor. Evaluate the full maze against a closer view. Record how early players see a trap, whether walls hide the runner, how turns map to screen directions and whether camera motion feels comfortable. Only add wall transparency or camera shake if it improves the result.
+Test the chase camera at a right-angle turn and a T-junction. Compare manual mouse rotation and assisted alignment. Record how early players see a trap, whether walls hide the runner and whether jumping keeps the landing area visible. Reserve the overhead view for the minimap.
 
 ### Asset plan
 
@@ -191,9 +210,9 @@ Introduce directories as systems need them. Continue using Godot for scenes, ren
 
 ## 5. Gameplay prototyping and grayboxing
 
-Grayboxing means testing a space with simple geometry before investing in final art. Use one small environment, one player and one pursuing skeleton for focused experiments. Return to the current two-skeleton maze to check the combined experience.
+Grayboxing means testing a space with simple geometry before investing in final art. Start with the [v0.2 corridor test](GAME_DESIGN.md#v02-playtest). Add traps and a pursuing skeleton in later steps.
 
-- [ ] Test running speed, cornering, input buffering, wall contact and four-direction versus diagonal movement.
+- [ ] Test running speed, cornering, jumping, landing, wall contact and camera-relative movement.
 - [ ] Compare camera angles, zoom, obstruction, depth and visibility of approaching enemies.
 - [ ] Measure corridor widths, dead ends, alternate paths and time to each objective.
 - [ ] Check that players can evade pursuit, recover from mistakes and avoid being trapped unfairly.
@@ -253,7 +272,7 @@ Run the existing [maze checks](../tests/check.gd) from the repository root.
 godot --headless --path . --script res://tests/check.gd
 ```
 
-The checks try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. Extend coverage as features are added.
+These checks cover the 2.5D prototype only. They try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. Add separate checks for 3D movement, camera collision, trap recovery and minimap accuracy as those features arrive.
 
 - [ ] Verify every objective and route is reachable.
 - [ ] Check trap timing, score calculations and enemy navigation.
@@ -330,7 +349,7 @@ These are planned version labels. Create a tag only when its milestone has been 
 | Version | Milestone |
 | --- | --- |
 | `v0.1.0` | Initial playable prototype |
-| `v0.2.0` | Player movement and camera |
+| `v0.2.0` | Third-person movement, jumping and camera in a test corridor |
 | `v0.3.0` | Maze and environment foundation |
 | `v0.4.0` | Enemy AI and traps |
 | `v0.5.0` | Vertical slice |
@@ -342,8 +361,8 @@ These are planned version labels. Create a tag only when its milestone has been 
 
 For each task, define the objective, plan the smallest useful change, implement it, run automated checks, inspect the result in Godot, playtest, review the diff and update the relevant documentation before committing and pushing.
 
-## Next three decisions
+## Next playtest decisions
 
-1. **Concept** — settle the runner's identity, the reason for the pursuit and the distinctive escape mechanic.
-2. **Visual direction** — compare camera positions, lighting, character silhouettes and a small environment sample.
-3. **First playable movement** — refine one runner, one pursuer and one small space. Validate movement and readability before adding more levels.
+1. **Movement** — check which running speed and jump distance feel natural in the test corridor.
+2. **Camera** — decide how strongly the camera should realign after a turn.
+3. **Visual direction** — compare lighting and character silhouettes in the same space before building more levels.
