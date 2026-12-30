@@ -1,12 +1,16 @@
 # Tombie
 
-A two-minute maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.devpost.com/details/submission-specifics), Category 3. This first playable prototype covers **one maze**. Each of the three gates ends the run and reveals a planned destination for stage two.
+A two-minute 3D maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.devpost.com/details/submission-specifics), Category 3. The current build features **one maze** with an overhead camera. Each of the three gates ends the run and reveals a planned destination for stage two.
 
-**Planned next build** — [Third-person 3D](docs/GAME_DESIGN.md) starts with running and jumping through a tomb corridor with a camera behind the player. The [development roadmap](docs/ROADMAP.md) covers the later traps, skeleton pursuit, route minimap and hackathon release.
+## Building the third-person game
 
-## Play the current 2.5D prototype
+Follow the [development roadmap](docs/ROADMAP.md) and [phase checklist](docs/DEVELOPMENT_LAYERS.md). Start with the [technical design](docs/TECHNICAL_DESIGN.md), then test running, jumping and camera control in a [3D corridor](docs/GAME_DESIGN.md#v02-playtest). The first goal is a 20–30 second chase with a trap, a gate, a score and a clean restart.
 
-1. Download [Godot Engine](https://godotengine.org/download/) Standard. The prototype was tested with Godot 4.7.2 on Windows.
+We are collecting verified examples of how Rider and JetBrains Air helped us build and test Tombie in the [bonus case study](AI_SHOWCASE.md).
+
+## Play the 3D maze
+
+1. Download [Godot Engine](https://godotengine.org/download/) Standard. The maze was tested with Godot 4.7.2 on Windows.
 2. Clone the repository or extract the source ZIP. Import `project.godot` in Godot and press **F5**. With Godot on your PATH, you can also run `godot --path .` from the project directory.
 3. Use **WASD** or **arrow keys** to move the mint-colored runner. The first direction starts the timer. Pick up all three gold keys, dodge skeletons and raised spikes, then enter any lit gate before time runs out.
 
@@ -18,7 +22,7 @@ Press **R** to restart or **Enter** after a run. The result screen resets after 
 
 An angled orthographic camera looks down on a 3D dungeon. Pixel characters follow a two-dimensional grid, so the arrows correspond to the screen directions. Each time the runner reaches a tile, a breadth-first search maps distances for both skeletons. Fixed routes let booth visitors compare choices across runs.
 
-The project was developed in JetBrains Rider with Codex through JetBrains Air. See the [AI workflow case study](AI_SHOWCASE.md).
+Tombie was developed in JetBrains Rider with Codex through JetBrains Air.
 
 ## Check the first maze
 

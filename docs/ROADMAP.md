@@ -1,46 +1,55 @@
-# Tombie development roadmap
+# Tombie 3D development roadmap
 
-- **Starting point** — December 30, 2026
-- **Current build** — [First playable maze](https://github.com/Mikheil-Flammifer/Tombie/commit/71e298b)
-- **Next milestone** — [v0.2 third-person foundation](GAME_DESIGN.md#v02-playtest), one runner and a chase camera in a 3D tomb corridor
+Tombie is a two-minute 3D tomb escape for a busy event booth. A visitor should be able to start without coaching, outwit a skeleton, choose a route and hand the controls to the next player.
 
-The playable 2.5D prototype has one maze, two pursuing skeletons, timed spikes, three keys and three gates. Each gate ends the run. Keep this scene available as a reference while developing the new third-person version in a separate Godot scene.
+**Current build** — The [playable maze](../README.md#play-the-3d-maze) uses an overhead camera, grid movement, two skeletons, timed spikes and three keys. Each gate ends the run.
+
+**Next milestone** — Establish the [technical foundation](TECHNICAL_DESIGN.md) and test the [third-person camera and movement](GAME_DESIGN.md#v02-playtest) in one corridor. Develop one 3D game. Git history records earlier builds.
 
 ## Third-person build order
 
-Use the [3D game design](GAME_DESIGN.md) for proposed mechanics and tuning values. The steps below describe the order of implementation. The development phases that follow cover planning, review, testing and release.
+Use the [phase checklist](DEVELOPMENT_LAYERS.md) for tasks and playtests. Dates are targets for December 2026 and January 2027. Test each change as it lands.
 
-| Step | Work | Ready to move on when… |
+| Phase | Target | Ready to move on when… |
 | --- | --- | --- |
-| 1. Third-person foundation | Character, camera, collisions, jump, corridor, corner and junction | The player can turn and jump without losing sight of the landing area |
-| 2. Visual direction | Polish one corridor with stone, torchlight and cool shadows | The runner, floor and exits are readable in motion |
-| 3. Modular tomb | Build reusable floors, walls, bends, chambers and gates | Modules fit together and agree with the maze layout data |
-| 4. Traps | Implement wall arrows triggered by a stone plate and opening pits | The player can anticipate, avoid and recover from each hazard |
-| 5. Skeleton pursuit | Add navigation, attack warnings and trap interactions | A pursuer can follow the player around corners and react to traps |
-| 6. First maze | Handcraft alternate routes and place hazards and exits | Each gate is reachable under pursuit |
-| 7. Minimap and HUD | Show position, facing, routes, health, time and score | A newcomer can choose an exit and recover from a wrong turn |
-| 8. Second locations | Connect each gate to its own challenge | Each branch can be completed within the shared two-minute limit |
-| 9. Polish | Refine animation, audio, effects, camera and results | The full run is understandable even with the sound off |
-| 10. Booth release | Verify reset, scores, performance, export and submission | A new player can start without staff intervention |
+| 1. Technical foundation | Dec 30–31 | Scene responsibilities, input actions, collision layers and baseline tests are clear |
+| 2. Player movement and camera | Jan 1 | The runner can turn, jump and restart without losing sight of the landing area |
+| 3. Environment and level architecture | Jan 2 | Reusable modules fit together and share one layout with navigation and the map |
+| 4. Gameplay components | Jan 3 | Damage, protection, pickups, time and score can be tested independently |
+| 5. Traps | Jan 3 | Players can anticipate, avoid and recover from arrows and pits |
+| 6. Skeleton AI | Jan 4 | A pursuer rounds corners, signals attacks and reacts to traps |
+| 7. Vertical slice | Jan 5 | A polished 20–30 second chase ends with a score and a clean restart |
+| 8. Full gameplay loop | Jan 6–7 | One destination is playable through escape, defeat or timeout on the shared clock |
+| 9. UI and competition | Jan 8 | A newcomer can find an exit, understand the score and replay offline |
+| 10. Polish and game feel | Jan 9 | The action remains readable at speed with sound muted |
+| 11. Testing and optimization | Jan 10 | The exported build meets the [booth targets](#playtesting) across repeated sessions |
 
-## Development overview
+Reserve **January 11** for the Windows package, gameplay video, documentation and bonus case study. Verify public links and [submit on January 12](#release-and-hackathon-submission).
 
-| Phase | Status | Completion milestone |
-| --- | --- | --- |
-| 1. Concept and vision | In progress | Agree on the player fantasy, audience and scope |
-| 2. Game design | [First draft](GAME_DESIGN.md) | Validate the rules and success conditions in playtests |
-| 3. Art direction | Planned | Choose a readable camera, character and environment style |
-| 4. Technical architecture | Started | Establish clear boundaries between game systems |
-| 5. Prototyping and grayboxing | First prototype playable | A newcomer can navigate, evade and escape |
-| 6. Vertical slice | Planned | One polished 20–30 second section |
-| 7. Full production | Planned | All routes playable from start to finish |
-| 8. Polish and game feel | Planned | Feature-complete beta ready for testing |
-| 9. Testing and optimization | Started with automated maze checks | Reliable repeated sessions on booth hardware |
-| 10. Release and submission | Planned | Public build, video, documentation and Devpost entry |
+### Scope decisions
 
-## 1. Concept and vision
+Build the Forgotten Tomb → Overgrown Ruins route first. Add the Flooded Catacombs and Burning Temple only after the first route works end to end. Every visible, usable gate should lead to a finished challenge. If time is tight, cut extra destinations, enemy variants and cosmetic features first. Protect the results screen, clean reset and release testing.
 
-Tombie is a single-player arcade maze escape for PC, built in Godot with JetBrains Rider. A visitor at a busy event should be able to walk up, start moving and finish a run in two minutes or less.
+## How we work
+
+1. Define the player-visible outcome, the object responsible and a test that can demonstrate success.
+2. Make the smallest playable change in typed GDScript. Follow the [component and signal conventions](TECHNICAL_DESIGN.md#composition-and-communication).
+3. Run relevant automated checks, inspect the scene in Godot and playtest. Compare against the previous build when tuning.
+4. Review the diff, mark verified tasks in the checklist, record useful evidence and commit the change with a descriptive message.
+
+### AI workflow evidence
+
+Build the [bonus case study](../AI_SHOWCASE.md) alongside the game. The first example covers an unintended gate choice discovered by simulating 18 routes. For each new example, record the problem, what we asked Codex through JetBrains Air to do, what we inspected or changed in Rider, the human decision and the verified outcome. Link the commit, test output or capture where practical.
+
+| Candidate experiment | Evidence to collect |
+| --- | --- |
+| Camera clips at a bend | Same corner before and after a change, with missed turns recorded |
+| Arrows hit during protection | Failing and passing damage tests for the same volley |
+| New player inherits a previous run | Reset failures and session count from a repeatable offline test |
+
+Report actual measurements and failed attempts. Label experiments as planned until they have results.
+
+## Game design notes
 
 ### Core loop
 
@@ -60,23 +69,11 @@ Tombie is a single-player arcade maze escape for PC, built in Godot with JetBrai
 | Quick replay | Can the next visitor start without staff assistance? |
 | Skill expression | Do timing, route planning and better turns improve results? |
 
-### Scope
-
-- **Essential for the full concept** — third-person movement, jumping, skeleton pursuit, pressure plates, opening pits, a route minimap, two or three exits to distinct second-stage locations, a shared two-minute timer, scoring, clear results and reliable reset.
-- **High priority after the core works** — animations, environmental effects, original audio, offline leaderboard, difficulty progression and distinctive route mechanics.
-- **Optional** — skins, procedural generation, additional enemy types, achievements, abilities and daily challenges.
-
-Before expanding scope, decide who Tombie is, why the skeletons are pursuing the runner and what a player will remember about the escape. Capture those decisions in a planned `docs/GAME_VISION.md`.
-
-## 2. Game design document
-
-The [game design document](GAME_DESIGN.md) describes the planned third-person version. Keep the prototype measurements below as a baseline for comparing playtests.
-
 ### Player and controls
 
 The current [game rules](../game/run.gd) provide a starting point for playtests.
 
-| Parameter | Prototype value |
+| Parameter | Current value |
 | --- | --- |
 | Player speed | 4.6 tiles per second |
 | Maximum health | 4 hearts |
@@ -116,7 +113,7 @@ Every hazard should have a readable sequence of inactivity, warning, danger and 
 
 ### Route progression
 
-The proposed first 3D maze is the Forgotten Tomb. The current prototype labels and their proposed destinations are shown together to keep the two versions clear.
+The Forgotten Tomb introduces routes to a second location. The table maps current gate labels to planned destinations.
 
 | Current gate | Proposed 3D destination | Challenge | Difficulty |
 | --- | --- | --- | --- |
@@ -142,19 +139,11 @@ Keep one clock across both stages. Skilled players can finish early. Measure act
 
 ### Scoring
 
-The prototype awards 100 points per key, 500 for escaping, 10 per remaining second and 100 per remaining heart. When stage two exists, try a 250-point first-stage bonus, a 300-point damage-free bonus and a reward for harder routes. Check whether a skilled player can compete on each route before locking in the values.
+The current maze awards 100 points per key, 500 for escaping, 10 per remaining second and 100 per remaining heart. When stage two exists, try a 250-point first-stage bonus, a 300-point damage-free bonus and a reward for harder routes. Check whether a skilled player can compete on each route before locking in the values.
 
-## 3. Art direction and visual research
+## Art direction
 
-The prototype combines 3D geometry with pixel characters. The new direction is a stylized 3D tomb with expressive characters, warm torchlight and cool shadows. Use the following alternatives as visual references when comparing production effort.
-
-| Approach | Strength | Estimated effort |
-| --- | --- | --- |
-| Stylized low-poly 3D | Lighting and depth | Medium |
-| Pixel characters in 3D | Retro identity and clear silhouettes | Medium |
-| Hand-painted 2.5D | Distinctive authored scenery | High |
-| Voxel art | Consistent modeling workflow | Medium |
-| Cartoon dungeon | Expressive, approachable characters | Medium |
+The current dungeon combines 3D geometry with pixel characters. Test a stylized tomb with expressive 3D characters, warm torchlight and cool shadows. Use the [palette and modular kit](GAME_DESIGN.md#tomb-art-and-construction) in one corridor before dressing the full maze.
 
 ### Camera experiments
 
@@ -171,57 +160,7 @@ Test the chase camera at a right-angle turn and a T-junction. Compare manual mou
 
 Collect references for proportions, materials, lighting, interfaces and effects. Create original final assets and record their sources. Save the approved palette, concepts, reference board and camera comparisons in the planned `docs/ART_DIRECTION.md`.
 
-## 4. Technical architecture
-
-Keep game rules independently testable. The current project separates [session rules](../game/run.gd), [the dungeon](../game/dungeon.gd), [drawing and HUD](../game/hud.gd) and [input and scene coordination](../game/main.gd).
-
-| System | Responsibility |
-| --- | --- |
-| Session | Game state, shared timer, victory, defeat and reset |
-| Level | Load locations and preserve state across transitions |
-| Player | Input, movement, collision and interaction |
-| Enemy AI | Detection, pursuit and navigation |
-| Traps | Warning, activation, damage and recovery |
-| Camera | Framing, movement and visibility |
-| Score | Points and bonuses |
-| Audio | Music, cues and volume |
-| UI | HUD, menus and results |
-| Persistence | Local scores and settings |
-
-The prototype goes from ready to playing, then to a result and reset. When adding stage transitions, preserve elapsed time and define what happens to health, keys and temporary protection. Decide whether pause and a separate menu are useful at a booth.
-
-### Possible structure as the project grows
-
-```text
-Tombie/
-├── assets/        characters, environments, materials, audio, effects, UI
-├── scenes/        player, enemies, traps, levels, interface
-├── scripts/       core, gameplay, AI, camera, systems
-├── resources/     enemy definitions, level data, balancing
-├── tests/
-├── docs/
-├── project.godot
-├── README.md
-├── AI_SHOWCASE.md
-└── LICENSE
-```
-
-Introduce directories as systems need them. Continue using Godot for scenes, rendering and gameplay, Rider for development, JetBrains Air with Codex for implementation and tests, and GitHub for version history. Consider Blender if the art direction calls for modeled environments. Document architectural decisions in the planned `docs/TECHNICAL_DESIGN.md`.
-
-## 5. Gameplay prototyping and grayboxing
-
-Grayboxing means testing a space with simple geometry before investing in final art. Start with the [v0.2 corridor test](GAME_DESIGN.md#v02-playtest). Add traps and a pursuing skeleton in later steps.
-
-- [ ] Test running speed, cornering, jumping, landing, wall contact and camera-relative movement.
-- [ ] Compare camera angles, zoom, obstruction, depth and visibility of approaching enemies.
-- [ ] Measure corridor widths, dead ends, alternate paths and time to each objective.
-- [ ] Check that players can evade pursuit, recover from mistakes and avoid being trapped unfairly.
-- [ ] Test trap warning duration, visibility, timing, damage and interactions with pursuers.
-- [ ] Give a newcomer the controls without explaining the game. Observe whether they can find the objective, evade a skeleton, identify danger and explain a loss.
-
-Advance when the first maze is enjoyable to navigate and new players understand how to improve on their next attempt.
-
-## 6. Vertical slice
+## Vertical slice
 
 Build **one representative 20–30 second section** at near-final quality before creating more locations.
 
@@ -229,23 +168,12 @@ Build **one representative 20–30 second section** at near-final quality before
 - [ ] One readable trap, collectible and gate
 - [ ] A small reusable environment kit with final lighting
 - [ ] HUD, damage feedback and clear interaction cues
+- [ ] Score screen and restart
 - [ ] Original sound effects and music if included
 
 Review character scale, lighting, camera, performance and readability together. Record the approved direction so it can be repeated across the remaining levels.
 
-## 7. Full game production
-
-Start this phase after approving the vertical slice.
-
-1. Finish the first maze and its route choices.
-2. Build the three second-stage locations and connect them to their gates.
-3. Complete enemies, traps, progression, session timing, scoring and win conditions.
-4. Finish the start flow, HUD, results, local leaderboard, settings and restart.
-5. Add footsteps, pursuit cues, trap sounds, pickups, gates, ambience and result audio.
-
-**Alpha milestone** — all essential features are implemented and each route can be played from start to finish.
-
-## 8. Polish and game feel
+## Polish and game feel
 
 | Action | Feedback to explore |
 | --- | --- |
@@ -262,7 +190,7 @@ Refine typography, scene transitions, shadows, materials and idle animations. Re
 
 **Beta milestone** — freeze feature work and focus on defects, tuning and stability.
 
-## 9. Testing and optimization
+## Testing and optimization
 
 ### Functional checks
 
@@ -272,7 +200,9 @@ Run the existing [maze checks](../tests/check.gd) from the repository root.
 godot --headless --path . --script res://tests/check.gd
 ```
 
-These checks cover the 2.5D prototype only. They try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. Add separate checks for 3D movement, camera collision, trap recovery and minimap accuracy as those features arrive.
+These checks exercise the current grid rules. They try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. As the rules change, adapt the route tests and add coverage for third-person movement, camera collision, trap recovery and minimap accuracy.
+
+**Baseline** — On [commit 29c6cf9](https://github.com/Mikheil-Flammifer/Tombie/commit/29c6cf9) with Godot 4.7.2, the runner reached gate 1 in 6 of 6 attempts, gate 2 in 6 of 6 and gate 3 in 5 of 6. The suite passed because every gate had a winning route.
 
 - [ ] Verify every objective and route is reachable.
 - [ ] Check trap timing, score calculations and enemy navigation.
@@ -297,10 +227,11 @@ These are internal targets for the complete game.
 | Consecutive automated sessions | At least 100 |
 | Unreachable objectives | Zero |
 | Known crashes | Zero |
+| Internet required to play | No |
 
 Use Godot's profiler to investigate CPU and GPU time, memory, draw calls, lighting, navigation, allocations and scene loading. Repeat the same test after each performance change.
 
-## 10. Release and hackathon submission
+## Release and hackathon submission
 
 The [official rules](https://cloud9.devpost.com/rules) and [submission specifics](https://cloud9.devpost.com/details/submission-specifics) are the references for the Category 3 entry.
 
@@ -319,47 +250,22 @@ The [official rules](https://cloud9.devpost.com/rules) and [submission specifics
 
 The five equally weighted judging criteria are technological implementation, design, potential impact, quality of the idea and presentation. Reserve time to explain why a short, replayable maze fits an event booth.
 
-For the bonus story, keep examples of decisions made in Rider and Air, unsuccessful experiments, before-and-after screenshots, test results and fixes. Distinguish human design decisions from AI-assisted implementation.
-
-## Proposed development schedule
-
-| Date | Focus |
-| --- | --- |
-| Dec 30, 2026 | Concept, planning and initial prototype |
-| Dec 31 | Game design and art direction |
-| Jan 1, 2027 | Camera and player movement |
-| Jan 2 | Maze architecture and navigation |
-| Jan 3 | Skeleton AI and traps |
-| Jan 4 | Environment and character visuals |
-| Jan 5 | Vertical slice review |
-| Jan 6 | First-stage production |
-| Jan 7 | Alternative second-stage locations |
-| Jan 8 | Progression, scoring and leaderboard |
-| Jan 9 | Audio, animation and polish |
-| Jan 10 | Playtesting, optimization and fixes |
-| Jan 11 | Release build, video and documentation |
-| Jan 12 | Final verification and submission |
-
-If time runs short, simplify environment variation and optional features first. Protect testing and submission time.
-
 ## Proposed Git milestones
 
 These are planned version labels. Create a tag only when its milestone has been verified.
 
 | Version | Milestone |
 | --- | --- |
-| `v0.1.0` | Initial playable prototype |
+| `v0.1.0` | First playable 3D maze |
 | `v0.2.0` | Third-person movement, jumping and camera in a test corridor |
 | `v0.3.0` | Maze and environment foundation |
 | `v0.4.0` | Enemy AI and traps |
 | `v0.5.0` | Vertical slice |
 | `v0.6.0` | Complete first stage |
-| `v0.7.0` | Alternative second stages |
+| `v0.7.0` | First complete second stage and any verified alternatives |
 | `v0.8.0` | Feature-complete alpha |
 | `v0.9.0` | Beta and testing |
 | `v1.0.0` | Hackathon release |
-
-For each task, define the objective, plan the smallest useful change, implement it, run automated checks, inspect the result in Godot, playtest, review the diff and update the relevant documentation before committing and pushing.
 
 ## Next playtest decisions
 

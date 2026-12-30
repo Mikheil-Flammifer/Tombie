@@ -1,6 +1,6 @@
 # Tombie · Third-person game design
 
-**Design status** — Proposed 3D direction. The [playable prototype](../README.md) still uses an overhead 2.5D view. See the [roadmap](ROADMAP.md#third-person-build-order) for implementation order.
+The [playable 3D maze](../README.md) uses an overhead camera. This design describes the move to third-person controls and a chase camera. See the [roadmap](ROADMAP.md#third-person-build-order) for implementation order.
 
 ## The escape
 
@@ -12,7 +12,7 @@ Use full 3D for the runner, corridors, jumps, arrows and falls. A perspective ca
 
 ## v0.2 playtest
 
-Keep the existing game scene available. Create a separate Godot test scene with a temporary character, a straight corridor, one 90-degree bend, a T-junction, basic lighting and collision. Include a low obstacle to test jumping. Save the full maze, traps, pursuers, minimap and second locations for later steps.
+Build a test corridor in Godot with a temporary character, a straight corridor, one 90-degree bend, a T-junction, basic lighting and collision. Include a low obstacle to test jumping. Save the full maze, traps, pursuers, minimap and second locations for later steps.
 
 ### Controls to try
 
@@ -98,7 +98,7 @@ Place a north-up overhead map in the bottom-right corner. Keep the timer at the 
 - Update the marker as the runner moves. Recalculate paths when the runner changes cells or a passage opens or closes. Check that a blocked route disappears and returns when passable.
 - Use the shared maze layout for geometry, navigation and map drawing. For a grid layout, test `AStarGrid2D` for route calculation and a custom `Control` in a `CanvasLayer` for drawing.
 
-Test direct access to gates first. Optional treasure can reward detours. The original prototype’s three-key rule remains available as a comparison.
+Test direct access to gates first. Optional treasure can reward detours. Compare route times with the current three-key rule.
 
 | Proposed gate | Second location | Main challenge |
 | --- | --- | --- |
