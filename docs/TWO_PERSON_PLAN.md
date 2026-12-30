@@ -12,7 +12,7 @@ This is the working development plan for the [game idea](GAME_IDEA.md) and the C
 
 Each person works on their own branch; `main` contains work that has been reviewed and tested together. This is a division of ownership, not a prohibition on helping each other. Agree before changing the other person's files.
 
-### Current starting point
+### Starting point when the plan was written
 
 - `main` contains the automatic-running prototype and a separate collision playground. The two are not yet integrated. The prototype still has one fixed maze, a full minimap, three relics, one gate, a timer and a results screen.
 - The separate camera rig was developed and pushed on `feature/camera-rig`; it follows a target, accepts look input and has collision tests. Konstantine's new `konstantine` branch starts from that work, so **do not reimplement or cherry-pick the camera onto it again**. It is not yet on `main`.
@@ -101,12 +101,14 @@ The existing automated movement test measured roughly 1.26 m jump height and 4.1
 
 ### Mikheil — `mikheil`
 
-- [ ] Keep automatic running, smooth steering, jump and existing tests working.
-- [ ] Provide a documented way for the integration layer to supply camera yaw. Remove hard dependencies on the runner's own camera only in a coordinated change; the current runner uses its pivot/arm for look, reset and model visibility.
-- [ ] Keep `game/tomb.tscn` playable while the separate rig is introduced. Maintain keyboard and gamepad movement bindings.
-- [ ] Prepare a simple original adventurer blockout in Blender only if the controller interface is not delayed. Existing generated character art can remain the temporary placeholder.
+- [x] Keep automatic running, smooth steering, jump and existing tests working.
+- [x] Document [how the integration layer supplies camera yaw](TECHNICAL_DESIGN.md#using-the-runner-in-the-movement-course) and make the built-in pivot and arm optional.
+- [x] Keep `game/tomb.tscn` playable while the separate rig is introduced. Maintain keyboard and gamepad movement bindings.
+- [x] Prepare an original [Blender adventurer blockout](../art/README.md). The animated placeholder stays in both playable scenes.
 
 ### Handoff and acceptance
+
+The [playable playground](../game/movement_playground.tscn) uses the camera and level already on `main` at `a392e79`. See the [route and measured results](MOVEMENT_PLAYGROUND.md#milestone-1-checks). Joint playtesting, physical controller verification and Konstantine's camera review remain open.
 
 Merge reviewed camera and runner interface work into `main` one at a time. **Mikheil owns integration** on `mikheil`: create a separate playable playground composition containing the level, runner and camera; use `Spawn`, face +X and ensure only one current camera and one input path. Konstantine reviews the camera. Both test a straight corridor, 90° bend, T-junction, narrow passage, both jump blocks, open area, restart and wall recovery. Verify keyboard/mouse and a physical controller. Record missed turns, camera clipping and jump distance. Do not call this complete until it has been visually playtested.
 

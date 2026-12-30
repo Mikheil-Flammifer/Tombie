@@ -21,3 +21,7 @@ The original grid tests still passed when the new typing rules exposed a compila
 ## Testing a runner who cannot stop
 
 Our team chose continuous running. When Codex added momentum, the old route test missed a turn because it snapped the character to a new heading at each waypoint. We changed the test to steer before corners and loop through the outer corridors. With a single forward press and steering inputs, it collected all three relics and escaped in 38.57 seconds. The new route is longer, so the two times measure different paths. A separate [jump test](tests/player_movement.gd) gave our level designer a repeatable 4.10 m running jump to work with.
+
+## Checking the camera together
+
+When we connected Konstantine’s camera to the runner, Codex helped us turn the [playground route](tests/playground_integration.gd) into a repeatable test in JetBrains Air. The first run passed without a window, then missed a turn when the desktop mouse moved during capture. We filtered live mouse motion in the test and sent a known mouse movement to check steering. With one command we could replay both jumps and inspect the same corners after each change. The captured frames also showed the controls covering the runner’s boots at the start, so we moved the hint above the character.
