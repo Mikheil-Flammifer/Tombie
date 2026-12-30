@@ -42,6 +42,12 @@ func stop_chase() -> void:
 	animation.stop(true)
 
 
+## The session knows where a break in the floor starts.
+func jump_gap() -> void:
+	if is_physics_processing() and is_on_floor():
+		velocity.y = 7.6
+
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_target) or not _waypoint.is_valid():
 		stop_chase()
@@ -72,4 +78,6 @@ func _physics_process(delta: float) -> void:
 		if get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
 			var victim := _target
 			stop_chase()
+			animation.speed_scale = 1.0
+			animation.play(&"Catch", 0.09)
 			caught.emit(victim)
