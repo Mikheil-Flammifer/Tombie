@@ -1,149 +1,227 @@
-# Tombie: two-person development plan
+# Tombie: detailed two-person plan
 
-This is the working plan for the [game idea](GAME_IDEA.md) and Cloud9 × JetBrains hackathon Category 3. It supersedes the older roadmap where they conflict. Names below are from our conversation:
+This is the working development plan for the [game idea](GAME_IDEA.md) and the Cloud9 × JetBrains Category 3 hackathon. It replaces the older phase-by-phase feature-branch plan. The game idea remains the source of truth for player-facing decisions; older documents may contain superseded ideas.
 
-- **Environment developer (you):** camera, levels, maze layout and visual readability.
-- **Gameplay developer (your friend):** runner, skeletons, traps and run rules.
-- **Together:** agree on interfaces, review changes, integrate, playtest and prepare the submission.
+## People and branches
 
-## What we have
+| Person | Long-lived branch | Primary responsibility |
+| --- | --- | --- |
+| **Konstantine** | `konstantine` | Godot camera, environment, maze layout and variation, minimap, navigation data, level assembly and integration. |
+| **Mikheil** | `mikheil` | Godot runner, skeletons, traps, run state and scoring; original 3D modeling, rigging and animation in Blender. |
+| **Both** | `main` through reviewed merges | Agree on interfaces and game decisions, review each other's work, playtest, verify builds and prepare the submission. |
 
-- The main 3D scene has an automatic runner, steering, jump, keyboard and gamepad input, an attached camera, a fixed maze, a full minimap, relics and one gate.
-- The separate [movement playground](MOVEMENT_PLAYGROUND.md) has simple geometry and collisions, but no runner or camera connected yet.
-- Five headless test suites cover existing gameplay, the playground and player movement. Physical controller testing and visual playtesting remain necessary.
-- This is a prototype: skeleton pursuit, 3D traps, a nearby-only minimap, random variation, two-stage progression and multiple destination mazes remain to be built. Relics and the current scoring rules are prototype behavior, not final requirements.
+Each person works on their own branch; `main` contains work that has been reviewed and tested together. This is a division of ownership, not a prohibition on helping each other. Agree before changing the other person's files.
 
-## Design boundaries
+### Current starting point
 
-Keep these decisions throughout development:
+- `main` contains the automatic-running prototype and a separate collision playground. The two are not yet integrated. The prototype still has one fixed maze, a full minimap, three relics, one gate, a timer and a results screen.
+- The separate camera rig was developed and pushed on `feature/camera-rig`; it follows a target, accepts look input and has collision tests. Konstantine's new `konstantine` branch starts from that work, so **do not reimplement or cherry-pick the camera onto it again**. It is not yet on `main`.
+- Mikheil should create `mikheil` from the latest `main` once he has safely preserved any local work. If he already has unpublished work, inspect and preserve it first, then agree how to bring it into his branch. Do not overwrite or reset it.
+- This plan was first written on `konstantine`; Mikheil can read it on `main` **after it is merged** or on `konstantine` after that branch is pushed. Do not assume either step has happened.
+- A local editor-generated `project.godot` change exists in Konstantine's workspace. Preserve and inspect it separately; do not silently commit it as part of this plan or discard it.
 
-- Single player, third-person, underground ancient tomb, dark warm adventure mood.
-- The character runs forward automatically; steering is smooth and free, with no voluntary stop or slow-down. Support keyboard and controller; jumping avoids obstacles.
-- Skeletons chase from behind and can catch the player when progress is impeded. Entering a dead end causes immediate defeat. Make dead-end danger readable before a player commits.
-- Two rounds for the initial release. The first maze has multiple recognizable exits; each leads to a different second maze without revealing its destination in advance. Escape the second maze to win.
-- A small corner map shows the nearby area, not the full maze. Vary the maze between runs while keeping all intended exits reachable.
-- Aim for approximately two minutes per run. Whether this is a hard limit, exact scoring and individual trap consequences are **undecided**; do not treat prototype choices as approved final rules.
+## Game requirements
 
-## How to work on branches
+The release is a single-player, third-person, approximately two-minute event-booth game. An adventurer runs automatically through an underground ancient tomb. The player steers smoothly, jumps and cannot voluntarily stop or slow down. Skeletons pursue from behind; if they catch the player, the run ends. Entering a dead end is an immediate loss, with danger signaled fairly before the player commits.
 
-1. At the start of each phase, both update `main` from the remote. Create a fresh branch from that same updated `main` using the names below.
-2. Work within the ownership listed for the phase. Do not independently edit the same shared scene, configuration, README or workflow. If a shared change is needed, agree on it and have the **integration owner** make it after both branches are ready.
-3. Push each branch and open a pull request to `main`. Review each other's changes. Merge one branch, then update the other with the latest `main`, resolve conflicts and rerun affected checks before merging.
-4. The named integration owner creates a short integration branch from the newly updated `main`, wires the components together and opens a separate pull request. Both playtest that result before the next dependent phase.
-5. Do not delete branches or overwrite uncommitted work without checking. Commit Godot `.gd.uid` files with their scripts. Keep local builds, generated caches and credentials out of Git.
+The first maze has several recognizable exits. Each leads to a different second maze, but the player does not know the destination in advance. Escape the second maze to win. Some corridors rise or descend; layout or elements vary between runs. A small corner minimap shows the nearby area only. Visual direction: dark, warm, adventurous and readable at running speed. Support keyboard and controller. A third round is outside the initial release.
 
-Example starting commands, after committing or otherwise safely preserving local work:
+Scoring, whether the two minutes are a hard timeout, exact trap penalties, relics and certain presentation details are not agreed yet. Treat any early implementation as a playtest proposal, not a final decision.
+
+## Branch workflow
+
+### Initial setup
+
+Konstantine continues on `konstantine`. When ready to share, he commits his own reviewed work and pushes it with `git push -u origin konstantine`. This branch already includes the camera rig commit from `feature/camera-rig`.
+
+Mikheil starts from up-to-date `main`, **only if `mikheil` does not already exist locally or remotely**. First check `git status`, `git branch -a` and preserve any uncommitted work. Then:
 
 ```sh
 git switch main
 git pull --ff-only origin main
-git switch -c feature/your-task-name
+git switch -c mikheil
+git push -u origin mikheil
 ```
 
-Run the five suites listed in the [README](../README.md#automated-checks), including any new tests, before integration. Review the Godot output as well as the exit code: script errors can be logged even when the process exits successfully. Playtest in the editor and on actual controller hardware for changes that affect feel or rendering.
+If `origin/mikheil` already exists, check it out as a tracking branch instead of creating a competing branch: `git switch --track origin/mikheil`. If it already exists locally, switch to that branch. Neither developer should reset, force-push or delete the other's work to make a branch fit.
 
-## First: camera and playground integration
+### Repeat for each milestone
 
-**Goal:** an independently playable movement playground with the current runner and a separate camera, without changing the default game during parallel work.
+1. Each developer commits small, coherent changes on their own branch and pushes it. Include scripts' generated `.gd.uid` files and original asset sources agreed below.
+2. Make a pull request from the completed branch to `main`. Describe what works, the tests run, known limitations and any interface changes. The other person reviews it.
+3. Merge **one branch at a time** into `main` after review and relevant tests. The other developer then updates their own branch from the new `main`, resolves conflicts with the file owner and reruns affected checks before their pull request is merged. Do not merge both branches into `main` without checking the combined result.
+4. The integration owner named below makes the shared wiring change on their own branch after receiving the other component through `main`, then submits another reviewed merge. This avoids a third long-lived branch while still reviewing integration.
+5. After every merge to `main`, both developers bring the latest `main` into their personal branch before starting the next dependent task. With local changes safely committed or otherwise preserved, for example:
 
-| | Environment developer — `feature/camera-rig` | Gameplay developer — `feature/runner-camera-interface` |
-| --- | --- | --- |
-| Own | New `game/camera/camera_rig.gd`, `game/camera/camera_rig.tscn`, `tests/camera_collision.gd` | `game/player/runner.gd`, `game/player/runner.tscn`, `tests/player_movement.gd` |
-| Build | Camera follows an assigned player; mouse and controller look, adjustable sensitivity, vertical limits, smooth follow, wall avoidance and recovery. | Keep automatic forward running, smooth steering, jumping and animation. Expose a small way to provide horizontal camera orientation; retain compatibility with the current tomb scene until integration. |
-| Verify | Follow and corner visibility, wall clearance, recovery and pitch limits. | Existing movement tests pass; steering and jumping work without relying on a particular camera node path. |
+```sh
+git fetch origin
+git switch konstantine       # Mikheil uses: git switch mikheil
+git merge origin/main
+git push origin konstantine  # Mikheil uses: git push origin mikheil
+```
 
-**Agree before coding:** camera receives an explicit target; the runner receives or can query camera yaw through a documented interface. Pick the method names together. The current runner owns `Pivot/Arm/Camera` and uses them in `look()`, `reset_at()` and visibility logic, so removal needs a coordinated compatibility change. Decide whether mouse look changes running heading or only the view; the current demo changes both. Do not accidentally add braking, reverse or fixed lanes.
+If the branch has diverged or a merge conflicts, inspect the changes; resolve them together rather than using a destructive reset. Git pull/push on one personal branch does not update the other branch automatically. Keep the other developer informed when shared interfaces change.
 
-**Integration owner: gameplay developer**, on `integration/movement-playground`. Instance the playground, runner and camera rig in a new integration scene; position the runner at `Spawn` facing +X. Ensure only one camera is current and avoid duplicating input handling. Keep `game/tomb.tscn` playable. Environment developer reviews camera behavior. Test the straight, bend, T-junction, narrow passage, both jumps and the open area with keyboard/mouse and controller. Record running jump distance, missed turns, clipping and whether obstacles are visible in time.
+### Shared-file rules
 
-**Done when:** a new player can start, steer continuously, jump and restart in the playground; camera collisions recover smoothly; both agree the view remains usable at full speed. Tune rather than assume that the following starting values are final:
-
-| Setting | Starting value |
+| Files / areas | Owner and rule |
 | --- | --- |
-| Character height / radius | 1.8 m / 0.34 m |
-| Run speed / gravity | 6 m/s / 22 m/s² |
+| `game/camera/`, maze layout/level files under `game/levels/`, minimap component and their tests | Konstantine. Mikheil requests changes or reviews them. |
+| `game/player/`, `game/enemies/`, `game/traps/`, `game/core/`, their tests | Mikheil. Konstantine requests changes or reviews them. |
+| Original Blender sources and exported character, skeleton, prop and modular environment models | Mikheil owns source assets and naming; Konstantine integrates environment assets into levels after they agree on sizes and pivots. |
+| `game/tomb.gd`, `game/tomb.tscn`, session composition, `project.godot`, existing HUD, README and CI | Shared. The current milestone's integration owner makes the edits after agreeing on the interface. Only one person edits each shared file at a time. |
+| Test coverage and asset credits | Each developer adds tests and source/rights information for their work; integration owner connects shared checks. |
+
+Run the suites in the [README](../README.md#automated-checks) plus new feature tests. Inspect output for `SCRIPT ERROR` and `ERROR` as well as exit status; Godot may log errors without a nonzero exit. Use the editor and a physical controller for visual, collision and feel checks. Headless tests cannot establish camera comfort or visual clarity.
+
+## Shared interfaces and starting values
+
+Before implementing a component that consumes another person's work, agree in the PR or a short note on its inputs, outputs, ownership and units. Use metres and seconds. Level layout data should eventually supply geometry, path connections, height/floor information, spawn, dead-end markers and exit IDs to the minimap and chase. A run/session controller owns transitions and outcome; levels, traps and skeletons report events rather than independently ending a run.
+
+| Parameter | Starting point, to tune together |
+| --- | --- |
+| Runner height / radius | 1.8 m / 0.34 m |
+| Running speed / gravity | 6 m/s / 22 m/s² |
 | Target jump height | 1.2 m |
 | Corridor width / wall height | 5 m / 5 m |
 | Camera distance / FOV | 3.65 m / 65° |
 
-The existing movement test measured about 1.26 m jump height and 4.10 m distance under its automated conditions; confirm in the integrated scene before sizing hazards.
+The existing automated movement test measured roughly 1.26 m jump height and 4.10 m travel under its test conditions. Measure again after integration before finalizing obstacle dimensions.
 
-## Phase 2: maze foundation and chase
+## Milestone 1: runner, camera and playground
 
-**Depends on:** the integrated movement playground.
+**Goal:** integrate the current automatic runner, separate camera and movement playground without breaking the default scene.
 
-| | Environment developer — `feature/maze-layout` | Gameplay developer — `feature/skeleton-chase` |
-| --- | --- | --- |
-| Own | New layout resources and scenes under `game/levels/` and their dedicated tests. | New `game/enemies/` skeleton scene and pursuit scripts, with dedicated tests. |
-| Build | A small first-maze layout with connected corridors, a ramp up/down, spawn, marked dead ends and at least two exit IDs. Start with simple geometry. Expose walkable connections and heights for navigation and minimap. | A simple skeleton that follows a supplied runner, remains behind through turns and triggers a catch event on contact. Supply speed and catch distance as tunable values. |
-| Verify | Floor and wall collision, navigable ramp, reachable exits and reproducible layout data. Test multiple seeds or variants if randomness is introduced. | Catch occurs once, pursuit navigates bends, and the skeleton can close the gap when the runner is held up. Reset clears pursuit state. |
+### Konstantine — `konstantine`
 
-**Shared contract:** agree on coordinate system, spawn/facing, layout connection data and a `caught` event before building. Maze supplies data; the skeleton requests a path using that data or a Godot navigation interface chosen together. Avoid coupling the skeleton to a specific maze scene.
+- [ ] Review the existing `game/camera/` rig and [integration contract](../game/camera/README.md) on this branch. Its current interface accepts an assigned target, mouse/stick look input and reports smoothed world yaw.
+- [ ] Test follow smoothing, pitch limits, mouse/stick sensitivity, spring-arm wall collision and gradual recovery. Improve tests for real problems discovered, especially corner visibility.
+- [ ] Keep the rig independent of the runner and do not capture input twice. Agree with Mikheil whether mouse/camera look also changes running direction; preserve nonstop movement either way.
+- [ ] Review the integrated playground for clipping and visibility at speed. Do not edit Mikheil's runner files in parallel.
 
-**Integration owner: environment developer**, on `integration/maze-chase`. Add the chase to a small playable maze. The integration owns the temporary scene and run wiring; neither parallel branch edits `game/tomb.gd`. Test pursuit from behind, corners, ramps, collisions and restart. Implement and test immediate dead-end defeat through a clear marked region or layout rule. The approach to a dead end must give a player a fair chance to recognize danger at running speed.
+### Mikheil — `mikheil`
 
-**Done when:** a short chase can be won at an exit or lost by catch/dead end, and a restart resets both actors. This is a vertical slice, not yet the final two-stage game.
+- [ ] Keep automatic running, smooth steering, jump and existing tests working.
+- [ ] Provide a documented way for the integration layer to supply camera yaw. Remove hard dependencies on the runner's own camera only in a coordinated change; the current runner uses its pivot/arm for look, reset and model visibility.
+- [ ] Keep `game/tomb.tscn` playable while the separate rig is introduced. Maintain keyboard and gamepad movement bindings.
+- [ ] Prepare a simple original adventurer blockout in Blender only if the controller interface is not delayed. Existing generated character art can remain the temporary placeholder.
 
-## Phase 3: traps and local minimap
+### Handoff and acceptance
 
-**Depends on:** the maze layout contract and chase slice.
+Merge reviewed camera and runner interface work into `main` one at a time. **Mikheil owns integration** on `mikheil`: create a separate playable playground composition containing the level, runner and camera; use `Spawn`, face +X and ensure only one current camera and one input path. Konstantine reviews the camera. Both test a straight corridor, 90° bend, T-junction, narrow passage, both jump blocks, open area, restart and wall recovery. Verify keyboard/mouse and a physical controller. Record missed turns, camera clipping and jump distance. Do not call this complete until it has been visually playtested.
 
-| | Environment developer — `feature/nearby-minimap` | Gameplay developer — `feature/runner-traps` |
-| --- | --- | --- |
-| Own | New map UI component under `game/ui/` plus its dedicated tests. | New reusable hazard scenes under `game/traps/` plus their dedicated tests. |
-| Build | A small corner map centered around the player, clipped to nearby maze geometry, including enough height/floor indication to avoid misleading the player on ramps. Consume the shared layout data. | At least one visibly telegraphed, jumpable trap. Expose events for triggering and its consequence; use tunable timings rather than hard-coded run-state dependencies. |
-| Verify | Updates as the player moves and changes elevation; does not reveal the whole maze or second-stage destination. | Warnings are readable; the trap can be avoided at running speed and triggers its consequence only as intended. |
+## Milestone 2: maze layout and first chase
 
-**Agree first:** choose the first trap's consequence and how it lets the skeleton gain ground; voluntary speed control must remain absent. Decide whether map rotation follows the player and how different elevations are displayed. Other trap types are optional until the complete game works.
+**Goal:** a short playable chase with a meaningful route, ramp, catch and immediate dead-end loss.
 
-**Integration owner: gameplay developer**, on `integration/traps-map`. Wire both components into the slice and test fair warning, collision feedback, chase pressure and map readability with sound muted. Keep exit destinations secret.
+### Konstantine — `konstantine`
 
-**Done when:** the trap, skeleton and nearby map work together in one repeatable chase without revealing the entire layout.
+- [ ] Define a reusable maze layout format: walkable connections, floors/heights, spawn position and facing, at least two exit IDs, and explicit dead-end regions. Share the format with Mikheil before he connects pursuit.
+- [ ] Build a small first-maze greybox using 5 m corridors as a starting point, with a ramp up/down, corners, one obvious route choice, at least one dead end and recognizable exits.
+- [ ] Provide collision on floors, walls and ramps. Ensure the runner, camera and skeleton can traverse connections without gaps or unexpected barriers.
+- [ ] Add automated layout checks: valid spawn, connected intended exits, valid dead-end markers, and stable results for fixed layouts or seeds. Use simple test geometry until gameplay works.
+- [ ] Integrate Mikheil's first environment module only after its size, pivot and collision contract are agreed; keep collision separate from visuals where practical.
 
-## Phase 4: two rounds and replayability
+### Mikheil — `mikheil`
 
-**Depends on:** a working slice and agreed run-state interface.
+- [ ] Implement a reusable skeleton pursuer that receives a player target and a navigation/path source; do not hard-code a particular level scene.
+- [ ] Expose tunable chase speed and catch distance, plus a single catch event. Test bends, ramp navigation, delayed runner progress, catch once and reset.
+- [ ] In Blender, block out an original skeleton with a clear silhouette. Set the scale against the agreed runner height; prepare a simple reusable rig and running/chase animation if time permits. A placeholder mesh is acceptable until mechanics work.
+- [ ] Export a first modular tomb kit for testing: straight wall, floor, corner and ramp. Provide Blender source and exports, consistent 5 m module alignment and documented pivots. Konstantine supplies the exact connection and collision requirements.
 
-| | Environment developer — `feature/branching-mazes` | Gameplay developer — `feature/two-stage-run` |
-| --- | --- | --- |
-| Own | Maze definitions, stage scenes and generation/validation tests under `game/levels/` and dedicated tests. | Run-state and transition logic under `game/core/`, new session controller and dedicated tests. |
-| Build | A first maze with at least two identifiable exits and a distinct second maze for each exit. Add modest seed-based variation that preserves correct connectivity and playable geometry, including vertical routes where practical. | Select the second stage by exit ID, preserve run state across the transition, finish only at its final exit, handle caught/dead-end outcomes and reset both stages cleanly. |
-| Verify | Multiple seeds, every exit reachable, spawn valid, no trap/geometry blocks required routes, each exit maps to a different playable maze. | Each exit selects the right second stage without disclosing it ahead of entry; wins, losses and restart work exactly once. |
+### Handoff and acceptance
 
-**Shared contract:** define exit IDs, destination mapping, seed and layout data together before either branch starts. Agree where the data lives and which component owns it. A destination's identity must not be visible to the player before choosing the exit. Include a reproducible seed in development logs to investigate failures.
+**Konstantine owns integration.** Agree on path data and catch/dead-end event names before coding; integrate the maze and skeleton after both are on `main`. End the run immediately on catch or a designated dead end, without requiring the skeleton to physically reach the player at a dead end. Test that the approach is visible early enough for a fair choice. A short slice must allow a player to reach an exit, be caught, lose at a dead end and restart cleanly.
 
-**Integration owner: environment developer**, on `integration/two-stage-run`. Connect stage scenes and session logic, validate every branch, then play complete runs and measure actual duration. Keep scope to two stages; do not build a third stage yet.
+## Milestone 3: traps, local minimap and readable art
 
-**Done when:** every first-stage exit leads to its distinct second maze, each second maze has a reachable win, and a loss or replay never leaves old enemies, score or stage state behind.
+**Goal:** one fair, avoidable hazard and an informative nearby map while the chase continues.
 
-## Phase 5: scoring, booth experience and polish
+### Konstantine — `konstantine`
 
-**Depends on:** complete two-stage runs. Agree on a score formula and whether two minutes is a hard limit before implementing either as final behavior. Decide whether to keep any relics; do not assume they are required.
+- [ ] Build a small corner minimap that reads the shared layout data and follows the runner; clip or limit it to nearby space rather than displaying the entire maze.
+- [ ] Agree how the map handles orientation and multi-level overlaps. Show elevation or the active floor clearly enough to avoid misleading players on ramps.
+- [ ] Test updates during movement, turns and vertical transitions; ensure second-maze destinations remain hidden before exit selection.
+- [ ] Place trap attachment points and incorporate Mikheil's modular assets without changing their gameplay collision. Improve warm lighting and silhouettes only enough to keep hazards and exits readable.
 
-| | Environment developer — `feature/tomb-presentation` | Gameplay developer — `feature/booth-results` |
-| --- | --- | --- |
-| Own | Original environment presentation, lighting, exit readability and asset-source notes; preserve level interfaces. | Score calculation, results, restart and any agreed local score persistence, with dedicated tests. |
-| Build | Warm, dark adventure look using readable silhouettes and clear danger cues. Keep performance suitable for booth hardware. | Clear start instructions, score/outcome display, quick replay and clean player handoff. Support keyboard and controller throughout. |
-| Verify | Players can see routes, traps and exits while running; essential cues work without sound. | Scoring is consistent, reset is clean and any stored scores survive restart only as intended. |
+### Mikheil — `mikheil`
 
-**Integration owner: gameplay developer**, on `integration/booth-ready`. Both observe new players without coaching. Record completion time, confusion, control errors, trap fairness, cause of loss and replay behavior. Tune toward a roughly two-minute run and test repeated offline sessions.
+- [ ] Agree on a first trap and its consequence with Konstantine. Build at least one reusable trap with an obvious warning, active state and reset; the player can avoid it at running speed, including by jumping where appropriate.
+- [ ] Expose trap events and tunable timings. A trap must not grant the player a voluntary brake; if it impedes progress, the skeleton can close the gap. Do not invent a final health or instant-death rule without agreement.
+- [ ] In Blender, create an original matching trap model with separate moving parts or animation as needed. Align its warning and collision volume with the Godot trap.
+- [ ] Develop the skeleton's basic run and catch animations, then import and validate them on the actual Godot character scale.
 
-## Phase 6: release and submission
+### Handoff and acceptance
 
-Both developers freeze features, fix defects and test an exported build on the intended booth hardware. Confirm keyboard, physical gamepad, audio-muted readability, display scaling, focus loss, restart, all branches and repeated sessions. Profile and fix performance problems before adding polish.
+**Mikheil owns integration.** Test warning time at actual running speed, collision, chase catch-up, replay/reset and minimap readability with sound muted. A new player should be able to identify the danger before reaching it. No map element should reveal the surprise destination.
 
-- [ ] Verify the current official rules, submission details and deadline before submitting; the older roadmap contains dates and should not be the sole source.
-- [ ] Publish a judge-accessible build with accurate install and controls instructions; verify the public source repository and root license.
-- [ ] Write the project description and methodology, identifying the JetBrains tools actually used and what each did.
-- [ ] Record a public YouTube demo up to three minutes: start, running, chase, trap, exit choice, second maze, outcome and replay. Show actual working features.
-- [ ] Check original asset rights and applicable Riot policies if the project takes inspiration from Riot titles.
-- [ ] Complete the optional [AI workflow case study](../AI_SHOWCASE.md): each developer records a real problem, tool use, human review and verified result with links or evidence. Do not invent results.
-- [ ] Select Category 3, verify all links and submit.
+## Milestone 4: two rounds, branching exits and variation
 
-## Ownership of shared files
+**Goal:** a complete run through two different stages with replayable variations.
 
-During parallel branches, one person at a time owns `project.godot`, `game/tomb.gd`, `game/tomb.tscn`, existing shared HUD, `README.md` and `.github/workflows/godot.yml`. The phase's integration owner updates them after merging the parallel work. Each developer owns their new feature's tests and documentation. When a new dependency needs a shared interface, agree on it first and write the contract in the relevant PR; avoid two incompatible independent implementations.
+### Konstantine — `konstantine`
+
+- [ ] Agree on the minimum number of exits and second mazes; use **at least two** as the initial implementation target, subject to the team's decision.
+- [ ] Build the first maze and a different playable second maze for each first-stage exit. All exits must be recognizable as exits, while the destination remains unknown to the player.
+- [ ] Add controlled variation between runs, such as tested layout variants or seeded module choices. Do not assume full procedural generation is necessary.
+- [ ] For each supported seed or variant, validate that the spawn and required exits are reachable, stage transitions are valid, collision geometry is traversable and there are no unintended softlocks. Record the seed for debugging.
+- [ ] Include rising/descending corridors where playable and camera-tested; use agreed modular models to distinguish areas without exposing destinations in advance.
+
+### Mikheil — `mikheil`
+
+- [ ] Own the session/run state: start, first stage, transition, second stage, win, caught/dead-end loss and fresh restart. Document event inputs and state transitions.
+- [ ] Connect each exit ID to the agreed different destination; preserve intended run state across the transition and prevent duplicate transitions or outcomes.
+- [ ] Reset skeletons, traps, stage state and player input reliably for the next visitor. Keep the hard-timeout decision configurable or undecided until agreed.
+- [ ] In Blender, expand the modular kit with reusable doorway/exit frame, pillars and distinct second-maze dressing. Reuse components; do not create an expensive unique asset for every corridor.
+
+### Handoff and acceptance
+
+Agree on exit IDs, destination mapping, layout data, seed and ownership before either person implements dependencies. **Konstantine owns integration.** Test every exit to its distinct second maze, every final win, caught and dead-end losses in both stages, repeated restarts, and representative seeds/variants. Measure full-run times; tune toward approximately two minutes. Two stages are the initial scope; a third is future work.
+
+## Milestone 5: scoring, booth flow and polish
+
+**Goal:** a coherent, replayable booth experience and an explainable result.
+
+### Konstantine — `konstantine`
+
+- [ ] Refine maze lighting, visibility and camera comfort in the agreed dark, warm adventure style. Distinguish exits, traps and route boundaries without requiring audio or color alone.
+- [ ] Add Mikheil's finalized environment assets, checking scale, pivots, collisions, seams, occlusion and performance. Keep the minimap consistent with the final layout.
+- [ ] Profile representative scenes and fix level-side frame-rate or visibility problems on target booth hardware.
+
+### Mikheil — `mikheil`
+
+- [ ] After agreement, implement and test a score formula, any hard time limit, results and optional local best/leaderboard. Decide together whether relics remain; the current relic score is only a prototype.
+- [ ] Provide clear start instructions, outcome and fast restart with both keyboard and controller. Ensure a new visitor does not inherit the previous player's held inputs or temporary state.
+- [ ] Finalize original adventurer, skeleton and essential animations in Blender. Prioritize readable run, jump, catch and results over extra cosmetic variants. Confirm imported animations play correctly in Godot.
+- [ ] Maintain an asset inventory: who made each model, where the source is, license/permission for external materials and what changed. All final assets must be suitable for the submission.
+
+### Handoff and acceptance
+
+**Mikheil owns integration.** Observe newcomers without coaching. Record how long they take, missed controls, cause of defeat, camera visibility, trap fairness, success rates and desire to replay. Check offline play, sound-muted cues, controller use, restart and scores over repeated sessions. Both approve changes to scoring and game feel.
+
+## Blender-to-Godot asset agreement
+
+Mikheil owns modeling and source files; Konstantine owns level placement and environment integration. Agree on the initial kit and dimensions before modeling. Prioritize one fully tested corridor module and one character/skeleton over a large asset backlog.
+
+1. Use original designs and presentation. If using third-party reference, textures, sounds or models, record their source, license and attribution requirements; avoid copying Riot assets or recognizable protected characters.
+2. Work at real-world scale: 1 Blender unit = 1 metre. Agree the runner's origin and facing, floor level, door/corridor clearances, grid snapping, ramp endpoints and each module's pivot before export. Target the shared dimensions above, then verify in Godot.
+3. Keep `.blend` source files and their associated textures in agreed repository asset folders. Export reusable runtime assets as `.glb` unless the team agrees on another format. Use clear names, applied transforms where appropriate, sensible object origins and embedded or reliably linked textures.
+4. For animated assets, agree on skeleton/rig, clip names, facing direction and whether motion is in-place; the code owns player translation unless explicitly agreed otherwise. Export a small test first, then verify animation playback, orientation, material appearance, scale and re-import behavior in Godot.
+5. Prefer simple Godot collision shapes aligned with the visible model. Test camera and runner clearances after replacing greybox geometry. Record polycount, texture sizes and performance on target hardware; choose budgets together after profiling rather than assuming them.
+6. Commit source and exports together when both are ready, along with attribution and Godot import metadata when required. Avoid large generated caches and local builds. Check repository hosting limits before adding large binaries and agree on Git LFS if necessary.
+
+## Milestone 6: testing and hackathon submission
+
+Both developers freeze new features, fix defects, and run the complete automated suite and physical playtests on the target build. Test all exit branches and representative variations, keyboard and controller, camera corners, traps, dead ends, repeated sessions, offline use, focus loss and the exported build's installation path. Check visibility with sound muted and profile performance on booth hardware.
+
+- [ ] Verify the current official rules, submission specifics and deadline from the organizers; the older roadmap is not the sole source.
+- [ ] Ensure the public repository contains all required source, assets, instructions and the root open-source license. Produce a judge-accessible working build and verify its link.
+- [ ] Write the project description and methodology, naming the JetBrains tools actually used and explaining their roles.
+- [ ] Record a public YouTube demo no longer than three minutes showing a real end-to-end run, chase, trap, exit choice, second maze, result and replay.
+- [ ] Check asset rights and Riot developer-policy requirements where applicable. Keep the presentation and assets original.
+- [ ] Update the optional [AI workflow case study](../AI_SHOWCASE.md) with each developer's real problem, JetBrains/Codex workflow, human decisions and evidence. Do not invent tool usage or outcomes.
+- [ ] Select Category 3, verify every public link and submit.
 
 ## Decisions to make together
 
-Before the related phase, decide and record: camera look versus running direction; dead-end warning; first trap and consequence; map rotation and multi-level display; number of exits and distinct second mazes; which layout elements vary; score and persistence; hard timeout versus target duration; and whether relics remain. A temporary playtest choice is not a final design decision until both agree.
+Record decisions before building the dependent work: camera look versus running direction; how dead ends are signaled; first trap and consequence; minimap rotation and vertical display; number of exits and destination mazes; what varies between runs; score and persistence; hard timeout versus target duration; whether relics remain; and asset dimensions/rig conventions. Temporary values used in a prototype are not final agreement.
