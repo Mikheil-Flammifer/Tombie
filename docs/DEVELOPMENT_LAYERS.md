@@ -5,16 +5,20 @@ Work through the [roadmap](ROADMAP.md#third-person-build-order) one playable cha
 ## 1. Technical foundation
 
 - [x] Document [object responsibilities, component boundaries and state transitions](TECHNICAL_DESIGN.md).
-- [ ] Configure named input actions and physics collision layers for the third-person controls.
+- [x] Enforce typed declarations and record coding, [scene](TECHNICAL_DESIGN.md#reusable-scenes) and [version control](TECHNICAL_DESIGN.md#testing-and-version-control) conventions.
+- [x] Configure named input actions and five 3D physics layers. Test player-only triggers.
+- [x] Keep the overhead scene playable with F6 and set the third-person demo as the F5 scene.
+- [x] Add [local test commands](../README.md#automated-checks) and a [GitHub Actions workflow](../.github/workflows/godot.yml).
 - [x] Run the [maze checks](../tests/check.gd) and record a [baseline for each gate](ROADMAP.md#functional-checks) before changing movement.
 
-**Check** — Confirm the current maze runs, note the route results and identify which tests depend on grid movement.
+**Verified locally** — The overhead grid tests reached the intended gate in 17 of 18 attempts. A separate physics test took the third-person runner through all three relics and the gate.
 
 ## 2. Player movement and camera
 
 - [ ] Build a straight corridor, a low obstacle, a right-angle bend and a T-junction from simple shapes with collision.
-- [ ] Add a `CharacterBody3D` runner. Implement camera-relative WASD movement, gravity, Space to jump and R to reset.
-- [ ] Mount a `Camera3D` on a `SpringArm3D`. Compare mouse steering with assisted turns using the [v0.2 playtest](GAME_DESIGN.md#v02-playtest).
+- [x] Add a `CharacterBody3D` runner. Implement camera-relative WASD movement, gravity, Space to jump and R to reset.
+- [x] Mount a `Camera3D` on a `SpringArm3D`.
+- [ ] Compare mouse steering with assisted turns using the [v0.2 playtest](GAME_DESIGN.md#v02-playtest).
 
 **Playtest** — Jump the obstacle at speed, hug the inside corner, try both branches and double back. Keep the runner and landing area visible. Record the running jump distance for pit design.
 

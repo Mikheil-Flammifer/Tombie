@@ -1,6 +1,6 @@
 # Tombie · Third-person game design
 
-The [playable 3D maze](../README.md) uses an overhead camera. This design describes the move to third-person controls and a chase camera. See the [roadmap](ROADMAP.md#third-person-build-order) for implementation order.
+The [playable 3D maze](../README.md) includes a third-person runner, three relics and one exit. Skeletons, traps and a second stage are planned for this view. See the [roadmap](ROADMAP.md#third-person-build-order) for the full design.
 
 ## The escape
 
@@ -12,7 +12,7 @@ Use full 3D for the runner, corridors, jumps, arrows and falls. A perspective ca
 
 ## v0.2 playtest
 
-Build a test corridor in Godot with a temporary character, a straight corridor, one 90-degree bend, a T-junction, basic lighting and collision. Include a low obstacle to test jumping. Save the full maze, traps, pursuers, minimap and second locations for later steps.
+Start at the torchlit corridor in the default scene. Turn at the first relic, test both branches and double back. Compare these measurements with the starting estimates below.
 
 ### Controls to try
 
@@ -20,7 +20,7 @@ Build a test corridor in Godot with a temporary character, a straight corridor, 
 | --- | --- |
 | W / S | Run forward or back relative to the camera |
 | A / D | Move left or right |
-| Mouse | Rotate the camera |
+| Mouse or IJKL | Rotate the camera |
 | Space | Jump |
 | R | Restart the test |
 
@@ -98,7 +98,7 @@ Place a north-up overhead map in the bottom-right corner. Keep the timer at the 
 - Update the marker as the runner moves. Recalculate paths when the runner changes cells or a passage opens or closes. Check that a blocked route disappears and returns when passable.
 - Use the shared maze layout for geometry, navigation and map drawing. For a grid layout, test `AStarGrid2D` for route calculation and a custom `Control` in a `CanvasLayer` for drawing.
 
-Test direct access to gates first. Optional treasure can reward detours. Compare route times with the current three-key rule.
+Test direct access to gates first. Optional treasure can reward detours. Compare route times with the three-relic demo.
 
 | Proposed gate | Second location | Main challenge |
 | --- | --- | --- |

@@ -1,31 +1,40 @@
 # Tombie
 
-A two-minute 3D maze chase for the [Cloud9 × JetBrains hackathon](https://cloud9.devpost.com/details/submission-specifics), Category 3. The current build features **one maze** with an overhead camera. Each of the three gates ends the run and reveals a planned destination for stage two.
-
-## Building the third-person game
-
-Follow the [development roadmap](docs/ROADMAP.md) and [phase checklist](docs/DEVELOPMENT_LAYERS.md). Start with the [technical design](docs/TECHNICAL_DESIGN.md), then test running, jumping and camera control in a [3D corridor](docs/GAME_DESIGN.md#v02-playtest). The first goal is a 20–30 second chase with a trap, a gate, a score and a clean restart.
-
-We are collecting verified examples of how Rider and JetBrains Air helped us build and test Tombie in the [bonus case study](AI_SHOWCASE.md).
+A third-person maze escape for [Cloud9 × JetBrains, Category 3](https://cloud9.devpost.com/details/submission-specifics). Run through a torchlit stone maze, collect three gold relics and reach the turquoise gate before the two-minute clock expires.
 
 ## Play the 3D maze
 
-1. Download [Godot Engine](https://godotengine.org/download/) Standard. The maze was tested with Godot 4.7.2 on Windows.
-2. Clone the repository or extract the source ZIP. Import `project.godot` in Godot and press **F5**. With Godot on your PATH, you can also run `godot --path .` from the project directory.
-3. Use **WASD** or **arrow keys** to move the mint-colored runner. The first direction starts the timer. Pick up all three gold keys, dodge skeletons and raised spikes, then enter any lit gate before time runs out.
+Open `project.godot` in [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) and press **F5**, or run `godot --path .` from the project root. The demo runs offline and generates the adventurer and tomb geometry in Godot.
 
-A yellow warning means spikes are about to rise. The mint ring gives temporary protection after a hit or a key pickup. Keys earn 100 points each. Escaping adds 500 points plus 10 per remaining second and 100 per remaining heart.
+| Control | Action |
+| --- | --- |
+| WASD or arrow keys | Run relative to the camera |
+| Mouse or IJKL | Look around |
+| Space | Jump |
+| Esc / click | Release / recapture the mouse |
+| R | Restart |
+| Enter on the results screen | Play again |
 
-Press **R** to restart or **Enter** after a run. The result screen resets after eight seconds. The game runs offline without accounts, external assets or GRID data.
+The timer starts with movement or a jump. Gold markers on the north-up map disappear as you collect relics. The white arrow shows the camera heading. Each relic earns 100 points. Escape adds 500 plus 10 per remaining second, rounded up. The results screen resets after eight seconds.
 
-## How it works
+### Overhead maze
 
-An angled orthographic camera looks down on a 3D dungeon. Pixel characters follow a two-dimensional grid, so the arrows correspond to the screen directions. Each time the runner reaches a tile, a breadth-first search maps distances for both skeletons. Fixed routes let booth visitors compare choices across runs.
+The earlier [overhead scene](game/main.tscn) remains playable with **F6** or `godot --path . res://game/main.tscn`. Use WASD or arrows to collect the three keys and escape through any gate. Skeletons, timed spikes and hearts currently belong to this scene.
 
-Tombie was developed in JetBrains Rider with Codex through JetBrains Air.
+## Development
 
-## Check the first maze
+See the [technical design](docs/TECHNICAL_DESIGN.md), [roadmap](docs/ROADMAP.md), [phase checklist](docs/DEVELOPMENT_LAYERS.md) and [game design](docs/GAME_DESIGN.md). The [bonus case study](AI_SHOWCASE.md) records how we used Codex through JetBrains Air in Rider to build and test the game.
 
-Run `godot --headless --path . --script res://tests/check.gd` to exercise all three gates, pursuit, wall collision and timeout. The test tries six key orders per gate with traps and enemies active. It requires at least one successful route to each gate.
+## Automated checks
+
+Run these from the project root. The [GitHub workflow](.github/workflows/godot.yml) runs the same suites on pushes and pull requests.
+
+```sh
+godot --headless --path . --script res://tests/check.gd
+godot --headless --path . --script res://tests/foundation.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/tomb.gd
+```
+
+The first suite tries 18 routes through the overhead maze. The second checks controls, collision layers, player triggers and the original scene. The third loads the default scene, jumps, runs into a wall, checks the camera and plays a complete escape through both relic branches.
 
 [MIT license](LICENSE)

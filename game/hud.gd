@@ -8,7 +8,7 @@ const GOLD := Color("ffdb63")
 const ROSE := Color("ff4d6d")
 const PAPER := Color("fcf5ef")
 const LILAC := Color("b9b5dc")
-const HERO = [
+const HERO: Array[String] = [
 	".....#######.....",
 	"...##ggggggg##...",
 	"..#gmmmmmmmmmg#..",
@@ -26,7 +26,7 @@ const HERO = [
 	".....#bb##bb#....",
 	".....###..###....",
 ]
-const SKULL = [
+const SKULL: Array[String] = [
 	"....#######....",
 	"..##wwwwwww##..",
 	".#wwwwwwwwwww#.",
@@ -44,7 +44,7 @@ const SKULL = [
 	"....#b#.#b#....",
 	"...#ww#.#ww#...",
 ]
-const KEY = [
+const KEY: Array[String] = [
 	"..####.......",
 	".#yyyy#......",
 	"#yw##yy######",
@@ -52,8 +52,8 @@ const KEY = [
 	".#yyyy##y##y#",
 	"..####.##.##.",
 ]
-const HEART = [".rr..rr.", "rwwrrrrr", "rwrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr..", "...rr..."]
-const PALETTE = {
+const HEART: Array[String] = [".rr..rr.", "rwwrrrrr", "rwrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr..", "...rr..."]
+const PALETTE: Dictionary[String, Color] = {
 	"#": INK, "m": MINT, "g": Color("159e98"), "r": ROSE, "y": GOLD,
 	"n": Color("25203c"), "w": PAPER, "b": Color("b4a4bd"),
 }
@@ -63,18 +63,18 @@ var run: Run
 var t := 0.0
 
 
-func at(p, height := 0.0) -> Vector2:
+func at(p: Vector2, height: float = 0.0) -> Vector2:
 	return camera.unproject_position(Vector3(p.x, height, p.y)).round()
 
 
-func label(value: String, pos: Vector2, size: int, tint: Color):
+func label(value: String, pos: Vector2, size: int, tint: Color) -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var origin := (pos + Vector2(-width * 0.5, size * 0.34)).round()
 	draw_string(font, origin, value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
 
-func sprite(pattern: Array, pos: Vector2, scale_px: int, dim := false):
+func sprite(pattern: Array[String], pos: Vector2, scale_px: int, dim: bool = false) -> void:
 	var start := (pos - Vector2(pattern[0].length(), pattern.size()) * scale_px / 2).round()
 	for y in pattern.size():
 		for x in pattern[y].length():
@@ -84,15 +84,15 @@ func sprite(pattern: Array, pos: Vector2, scale_px: int, dim := false):
 				draw_rect(Rect2(start + Vector2(x, y) * scale_px, Vector2.ONE * scale_px), color)
 
 
-func glow(center: Vector2, radius: float, tint: Color):
+func glow(center: Vector2, radius: float, tint: Color) -> void:
 	for i in range(1, 9):
 		draw_circle(center, radius * i / 8.0, Color(tint, 0.045))
 
 
-func _draw():
+func _draw() -> void:
 	t = Time.get_ticks_msec() * 0.001
 	for p in Dungeon.BRAZIERS:
-		var f := at(p, 1.0)
+		var f := at(Vector2(p), 1.0)
 		glow(f, 42, Color.ORANGE)
 		var tip := Vector2(sin(t * 6 + p.x) * 3, -18 + 3 * sin(t * 10 + p.y))
 		draw_colored_polygon([f + tip, f + Vector2(8, 1), f + Vector2(0, 7), f + Vector2(-8, 1)], Color("ff7732"))
@@ -100,7 +100,7 @@ func _draw():
 	for p in run.gates:
 		var index: int = run.gates[p]
 		var color: Color = Dungeon.COLORS[index]
-		var door := at(p, 0.96)
+		var door := at(Vector2(p), 0.96)
 		var tag := door - Vector2(0, 43)
 		draw_rect(Rect2(tag - Vector2(66, 14), Vector2(132, 28)), INK)
 		label(Run.EXITS[index].to_upper(), tag, 15, color)
@@ -115,11 +115,11 @@ func _draw():
 		var phase := run.trap_phase(p)
 		if phase >= Run.WARNING:
 			var danger := phase >= Run.TRAP_UP
-			draw_rect(Rect2(at(p) - Vector2(19, 15), Vector2(38, 30)), ROSE if danger else GOLD, false, 2.0)
+			draw_rect(Rect2(at(Vector2(p)) - Vector2(19, 15), Vector2(38, 30)), ROSE if danger else GOLD, false, 2.0)
 			if not danger:
-				label("!", at(p), 22, GOLD)
+				label("!", at(Vector2(p)), 22, GOLD)
 	for p in run.keys:
-		var pos := at(p) - Vector2(0, 9 + sin(t * 3 + p.x) * 3)
+		var pos := at(Vector2(p)) - Vector2(0, 9 + sin(t * 3 + p.x) * 3)
 		glow(pos, 37, GOLD)
 		sprite(KEY, pos, 3)
 		label("+", pos + Vector2(12, -16), 16, PAPER)
@@ -131,7 +131,7 @@ func _draw():
 		result()
 
 
-func actor(walker, hero: bool):
+func actor(walker: Run.Walker, hero: bool) -> void:
 	var pos := at(walker.position()) + Vector2(0, 8)
 	var tint := MINT if hero else ROSE
 	var bounce := sin(t * 4) * 1.5
@@ -150,7 +150,7 @@ func actor(walker, hero: bool):
 		draw_colored_polygon([pos + Vector2(-6,-37), pos + Vector2(6,-37), pos + Vector2(0,-30)], MINT)
 
 
-func status():
+func status() -> void:
 	label("T O M B I E", Vector2(164, 40), 32, MINT)
 	for i in Run.MAX_HEARTS:
 		sprite(HEART, Vector2(360 + i * 40, 41), 4, i >= run.hearts)
@@ -171,7 +171,7 @@ func status():
 	label("R   ·   Restart", Vector2(1128, 762), 19, LILAC)
 
 
-func result():
+func result() -> void:
 	draw_rect(Rect2(0, 0, 1280, 800), Color("070419b0"))
 	draw_rect(Rect2(395, 265, 490, 270), INK)
 	var won := run.state == Run.State.ESCAPED

@@ -2,9 +2,9 @@
 
 Tombie is a two-minute 3D tomb escape for a busy event booth. A visitor should be able to start without coaching, outwit a skeleton, choose a route and hand the controls to the next player.
 
-**Current build** — The [playable maze](../README.md#play-the-3d-maze) uses an overhead camera, grid movement, two skeletons, timed spikes and three keys. Each gate ends the run.
+**Current build** — The [third-person demo](../README.md#play-the-3d-maze) has an animated human runner, solid stone walls, a chase camera, a minimap, three relics and one escape gate. The [overhead maze](../game/main.tscn) remains playable separately.
 
-**Next milestone** — Establish the [technical foundation](TECHNICAL_DESIGN.md) and test the [third-person camera and movement](GAME_DESIGN.md#v02-playtest) in one corridor. Develop one 3D game. Git history records earlier builds.
+**Next milestone** — Playtest the [runner and camera](GAME_DESIGN.md#v02-playtest) with new players. Measure corner visibility and jumping distance before designing traps.
 
 ## Third-person build order
 
@@ -71,9 +71,9 @@ Report actual measurements and failed attempts. Label experiments as planned unt
 
 ### Player and controls
 
-The current [game rules](../game/run.gd) provide a starting point for playtests.
+The [overhead maze rules](../game/run.gd) provide a starting point for playtests.
 
-| Parameter | Current value |
+| Parameter | Overhead value |
 | --- | --- |
 | Player speed | 4.6 tiles per second |
 | Maximum health | 4 hearts |
@@ -86,7 +86,7 @@ Define how turns, acceleration, collision size, interactions and damage should f
 
 ### Skeleton behavior
 
-Both current pursuers use a shared distance map to chase the runner. Start with one well-tuned behavior. For future enemies, consider a cycle of patrol, detection, chase, attack and recovery. A skeleton that loses sight of the player could search before returning to patrol.
+Both overhead pursuers use a shared distance map to chase the runner. Start with one well-tuned behavior. For future enemies, consider a cycle of patrol, detection, chase, attack and recovery. A skeleton that loses sight of the player could search before returning to patrol.
 
 Specify detection distance, reaction delay, speed, attack range, cooldown, trap interactions and how difficulty changes over time.
 
@@ -105,7 +105,7 @@ Every hazard should have a readable sequence of inactivity, warning, danger and 
 | --- | --- | --- |
 | Pressure plate and wall arrows | Stone sinks, launcher openings move | Arrows cross the corridor after a delay |
 | Opening pit | Floor shakes and sheds dust | Jump, change path or fall and recover at a safe spot |
-| Floor spikes, implemented | Yellow outline and exclamation mark | Damage while raised |
+| Floor spikes, overhead maze | Yellow outline and exclamation mark | Damage while raised |
 | Falling stones | Ground shadow | Damage or temporary blockage |
 | Swinging blades | Visible swing path | Damage |
 | Collapsing floor | Cracks | Route temporarily closes |
@@ -113,9 +113,9 @@ Every hazard should have a readable sequence of inactivity, warning, danger and 
 
 ### Route progression
 
-The Forgotten Tomb introduces routes to a second location. The table maps current gate labels to planned destinations.
+The Forgotten Tomb introduces routes to a second location. The table maps overhead gate labels to planned destinations.
 
-| Current gate | Proposed 3D destination | Challenge | Difficulty |
+| Overhead gate | Proposed 3D destination | Challenge | Difficulty |
 | --- | --- | --- | --- |
 | Green · Moss Garden | Overgrown Ruins | Navigate roots, vines and pits | Easy |
 | Blue · Frost Vault | Flooded Catacombs | Cross narrow bridges and platforms | Medium |
@@ -139,11 +139,11 @@ Keep one clock across both stages. Skilled players can finish early. Measure act
 
 ### Scoring
 
-The current maze awards 100 points per key, 500 for escaping, 10 per remaining second and 100 per remaining heart. When stage two exists, try a 250-point first-stage bonus, a 300-point damage-free bonus and a reward for harder routes. Check whether a skilled player can compete on each route before locking in the values.
+The third-person maze awards 100 points per relic, 500 for escaping and 10 per remaining second. The overhead maze awards 100 points per key, 500 for escaping, 10 per remaining second and 100 per remaining heart. When stage two exists, try a 250-point first-stage bonus, a 300-point damage-free bonus and a reward for harder routes. Check whether a skilled player can compete on each route before locking in the values.
 
 ## Art direction
 
-The current dungeon combines 3D geometry with pixel characters. Test a stylized tomb with expressive 3D characters, warm torchlight and cool shadows. Use the [palette and modular kit](GAME_DESIGN.md#tomb-art-and-construction) in one corridor before dressing the full maze.
+The third-person demo uses an articulated adventurer, beveled stonework, warm torchlight and cool shadows. Use the [palette and modular kit](GAME_DESIGN.md#tomb-art-and-construction) in one corridor before dressing the full maze.
 
 ### Camera experiments
 
@@ -194,13 +194,13 @@ Refine typography, scene transitions, shadows, materials and idle animations. Re
 
 ### Functional checks
 
-Run the existing [maze checks](../tests/check.gd) from the repository root.
+Run all [automated checks](../README.md#automated-checks) from the repository root. The [third-person test](../tests/tomb.gd) follows a full escape route and checks the player, camera and handoff.
 
 ```sh
-godot --headless --path . --script res://tests/check.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/tomb.gd
 ```
 
-These checks exercise the current grid rules. They try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. As the rules change, adapt the route tests and add coverage for third-person movement, camera collision, trap recovery and minimap accuracy.
+The [overhead tests](../tests/check.gd) exercise the grid rules. They try six key orders per gate with hazards enabled and cover pursuit, wall collision, idle time and timeout. Add coverage for trap recovery and route changes as these features arrive.
 
 **Baseline** — On [commit 29c6cf9](https://github.com/Mikheil-Flammifer/Tombie/commit/29c6cf9) with Godot 4.7.2, the runner reached gate 1 in 6 of 6 attempts, gate 2 in 6 of 6 and gate 3 in 5 of 6. The suite passed because every gate had a winning route.
 

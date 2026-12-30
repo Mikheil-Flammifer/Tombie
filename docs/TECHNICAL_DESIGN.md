@@ -1,23 +1,53 @@
 # Tombie technical design
 
-Tombie is a 3D game. The [current scene](../game/main.tscn) uses an overhead camera. The [run script](../game/run.gd) combines grid movement, pursuit, trap timing and scoring. As we add [third-person controls](ROADMAP.md#third-person-build-order), move these responsibilities into focused objects and adapt the tests alongside them.
+[The default scene](../game/tomb.tscn) is the third-person maze. The [overhead maze](../game/main.tscn) stays independently runnable. Its grid rules and the third-person physics controller use the same named movement actions.
 
 ## Who owns what
 
-| Object | Owns | Example of its public API |
-| --- | --- | --- |
-| `Game` | Scene wiring, stage replacement, restart and handoff | `restart()`, `load_stage(gate_id)` |
-| `RunSession` | Run phase, shared clock, score, selected gate and final result | `start()`, `advance(delta)`, `finish(outcome)` |
-| `Health` | Hearts and temporary protection for one actor | `try_damage(amount)`, `depleted` |
-| `Player` | Camera-relative movement, jumping and the current stage's safe landing point | `return_to_safety()` |
-| `CameraRig` | Orbit, alignment and obstruction handling | `reset_view()` |
-| `Skeleton` | Pursuit, attack timing and response to hazards | `stun(duration)` |
-| `ArrowTrap`, `OpeningFloor` | Trigger, warning, active effect and recovery | `trigger()` |
-| `Level` | Stage layout, spawn points, passage changes and gate identities | `gate_entered(gate_id)`, `passage_changed` |
-| `HUD`, `Minimap` | Presentation of run, actor and layout data | `show_result(result)` |
-| `LocalScores` | Personal best and offline leaderboard across runs | `record(result)` |
+| Object | Responsibility |
+| --- | --- |
+| [Tomb](../game/tomb.gd) | Connects pickups, processes input, advances the run and resets for the next player |
+| [EscapeRun](../game/core/escape_run.gd) | Owns the clock, relic count, score and terminal outcome without depending on a scene tree |
+| [Maze](../game/levels/tomb.gd) | Builds the map, static collision, environment, spawn, relic locations and gate |
+| [Runner](../game/player/runner.gd) | Moves the character, applies gravity and controls the camera pivot and spring arm |
+| [Adventurer](../game/player/adventurer.gd) | Builds and animates the human model independently of its collision capsule |
+| [PlayerTrigger](../game/interactables/player_trigger.tscn) | Detects players and emits the built-in body entry signal |
+| [Relic](../game/interactables/relic.gd) | Animates the crystal and its local light |
+| [HUD](../game/ui/tomb_hud.gd) | Reads time, score, objectives and the maze layout to draw the map and results |
 
-Add each object when its feature arrives. Begin with a player scene, camera rig and test corridor. Keep the player and its health alive across stage changes. Replace the level, reset the safe point to the new spawn and clear movement on arrival.
+## Typed GDScript conventions
+
+- Follow [EditorConfig](../.editorconfig) for UTF-8, LF and tab indentation. Use `snake_case` for files, methods and fields, `PascalCase` for nodes and types, and `UPPER_SNAKE_CASE` for constants. Prefix internal members with `_`.
+- Annotate parameters, signals and return types, including `-> void`. Use `:=` when the compiler knows the type. Type arrays and dictionaries at their declaration. Convert dynamic values at the boundary where they enter gameplay code.
+- [Project settings](../project.godot) treat untyped declarations as errors. Run all scenes affected by a script change. The rules suite alone cannot catch a HUD parse error.
+- Keep physics in `_physics_process`, presentation in `_process` or `_draw` and discrete input in event handlers. Use seconds, metres and radians. Pass elapsed time to rules explicitly.
+
+## Reusable scenes
+
+Keep the root node, scene and script named for the feature. Place its private children underneath it. Give the root a small typed API and let the parent supply dependencies. A reusable scene should work without absolute tree paths or assumptions about siblings.
+
+The [runner scene](../game/player/runner.tscn) owns its body collider, a replaceable animated model and a camera on a spring arm. To add a pickup, instance `player_trigger.tscn`, size its scene-local shape, attach a visual child and connect `body_entered` in the parent. The trigger can also serve a pressure plate. Shared mesh data may be reused while mutable shapes and timers belong to each instance.
+
+### Input actions
+
+| Input Map | Default keys |
+| --- | --- |
+| `move_forward`, `move_back`, `move_left`, `move_right` | W/S/A/D and arrows |
+| `look_up`, `look_down`, `look_left`, `look_right` | I/K/J/L |
+| `jump`, `restart`, `play_again` | Space, R, Enter |
+| `ui_cancel` | Esc |
+
+Mouse motion supplies continuous camera deltas. The overhead scene keeps the most recently pressed direction. The third-person scene uses a normalized input vector.
+
+### 3D collision layers
+
+| Layer | Name | Mask and usage |
+| --- | --- | --- |
+| 1 | World | Static stone and floors. The camera spring arm queries this layer. |
+| 2 | Player | Runner collides with World. |
+| 3 | Enemies | Reserved for pursuers. Player pickups ignore this layer. |
+| 4 | Triggers | PlayerTrigger monitors Player without blocking movement. |
+| 5 | Projectiles | Reserved for future traps. |
 
 ## Composition and communication
 
@@ -42,13 +72,11 @@ Add each object when its feature arrives. Begin with a player scene, camera rig 
 | Trap | Idle → Warning → Active → Recovery → Idle |
 | Skeleton | Idle → Chase → Wind-up → Attack → Recovery → Chase |
 
-Start the 120-second clock on the first movement input. A first-stage gate selects a destination while the run remains in Playing. Preserve time, score, hearts and remaining protection. Only the final escape, zero hearts or timeout can finish a run. Accept the first result once and ignore later events. Save the score once.
+The clock starts on movement or jump. The current gate ends the run once all relics are collected. Timeout and escape freeze scoring. Restart creates a fresh run, restores pickups and resets the runner and camera. A held movement key must be released before the next run. When adding a second stage, carry the same run between levels and award the escape bonus only at the final gate.
 
-On manual restart or automatic handoff, create a fresh run and reset the player, level, camera and input. Discard pending attacks, trap timers and old scene connections. Keep local high scores. Test a restart during a warning and a player handoff while a movement key is held.
+## Testing and version control
 
-## First scene and tests
-
-1. Define input actions for movement, jump, camera control and restart. Name collision layers for the world, player, enemies, triggers and projectiles. Check that triggers detect the runner without blocking movement and the camera retracts at walls.
-2. Use `CharacterBody3D` for the runner and a separate visual model. Run physics movement in `_physics_process`. Mount the camera on a spring arm and compare the [two steering options](GAME_DESIGN.md#controls-to-try).
-3. Test rules with explicit time steps under `tests/`. Cover idle time, damage protection, stage carryover, a single result and fresh restart. Add scene tests for collision, passage changes and stage replacement as those systems arrive.
-4. Verify camera visibility, warning readability and control feel in a rendered playtest. Record the result against the [phase checklist](DEVELOPMENT_LAYERS.md).
+1. Use a focused branch for a feature or fix. Define an observable acceptance check and add a regression test when fixing a defect.
+2. Run the [three headless suites](../README.md#automated-checks). Use fixed physics steps for route tests. Verify visual changes with F5, including wall clearance, jumping and restart. Use F6 for the original maze.
+3. Review `git status --short`, `git diff` and `git diff --cached --check`. Commit scripts with their Godot-generated `.gd.uid` files, scenes, related tests and relevant documentation. Keep caches, credentials and local builds out of Git.
+4. Give each commit one clear purpose. Record the test outcome in the change description. Check the [workflow](../.github/workflows/godot.yml) after pushing and tag only verified [milestones](ROADMAP.md#proposed-git-milestones). Capture useful JetBrains workflow evidence in the [case study](../AI_SHOWCASE.md).

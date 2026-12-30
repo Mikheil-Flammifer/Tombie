@@ -1,7 +1,8 @@
 extends Node3D
 
-const COLORS = [Color("ffffff"), Color("64ffae"), Color("51ceff"), Color("ff8050")]
-const BRAZIERS = [
+const Run = preload("res://game/run.gd")
+const COLORS: Array[Color] = [Color("ffffff"), Color("64ffae"), Color("51ceff"), Color("ff8050")]
+const BRAZIERS: Array[Vector2i] = [
 	Vector2i(0, 5), Vector2i(24, 5), Vector2i(0, 12), Vector2i(24, 12),
 	Vector2i(6, 8), Vector2i(18, 8), Vector2i(6, 0), Vector2i(18, 0),
 	Vector2i(5, 16), Vector2i(19, 16),
@@ -9,12 +10,12 @@ const BRAZIERS = [
 var camera := Camera3D.new()
 var stones: Array[Transform3D] = []
 var tints: Array[Color] = []
-var traps := {}
+var traps: Dictionary[Vector2i, Node3D] = {}
 var flames: Array[OmniLight3D] = []
 var rng := RandomNumberGenerator.new()
 
 
-func build(run):
+func build(run: Run) -> void:
 	rng.seed = 17
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -52,13 +53,13 @@ func build(run):
 	batch_stonework()
 
 
-func block(at: Vector3, size: Vector3, tint: Color):
+func block(at: Vector3, size: Vector3, tint: Color) -> void:
 	stones.append(Transform3D(Basis.from_scale(size), at))
 	tints.append(tint)
 
 
 # All static masonry shares one draw batch.
-func batch_stonework():
+func batch_stonework() -> void:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.roughness = 1.0
@@ -78,7 +79,7 @@ func batch_stonework():
 	tints.clear()
 
 
-func wall(at: Vector3, brazier: bool):
+func wall(at: Vector3, brazier: bool) -> void:
 	var color := Color("5a517e").darkened(rng.randf_range(0.0, 0.13))
 	block(at + Vector3.UP * 0.16, Vector3(0.99, 0.55, 0.99), Color("42395d"))
 	block(at + Vector3.UP * 0.45, Vector3(0.98, 0.12, 0.98), color)
@@ -103,8 +104,8 @@ func light(at: Vector3, tint: Color) -> OmniLight3D:
 	return lamp
 
 
-func gate(at: Vector3, tint: Color):
-	for side in [-0.45, 0.45]:
+func gate(at: Vector3, tint: Color) -> void:
+	for side: float in [-0.45, 0.45]:
 		block(at + Vector3(side, 0.65, -0.31), Vector3(0.21, 1.3, 0.45), tint)
 		block(at + Vector3(side, 0.14, -0.31), Vector3(0.3, 0.28, 0.54), tint.darkened(0.35))
 	block(at + Vector3(0, 1.3, -0.31), Vector3(1.24, 0.24, 0.58), tint)
@@ -112,7 +113,7 @@ func gate(at: Vector3, tint: Color):
 	light(at + Vector3(0, 0.8, 0.03), tint)
 
 
-func trap(at: Vector3, p: Vector2i):
+func trap(at: Vector3, p: Vector2i) -> void:
 	block(at + Vector3.UP * 0.02, Vector3(0.84, 0.05, 0.84), Color("291a35"))
 	var rack := Node3D.new()
 	add_child(rack)
@@ -128,15 +129,15 @@ func trap(at: Vector3, p: Vector2i):
 	material.emission_enabled = true
 	material.emission = Color("ff1035")
 	spike.material = material
-	for x in [-0.21, 0.21]:
-		for z in [-0.21, 0.21]:
+	for x: float in [-0.21, 0.21]:
+		for z: float in [-0.21, 0.21]:
 			var tooth := MeshInstance3D.new()
 			tooth.mesh = spike
 			tooth.position = Vector3(x, 0.37, z)
 			rack.add_child(tooth)
 
 
-func animate(run):
+func animate(run: Run) -> void:
 	for p in traps:
 		var phase: float = run.trap_phase(p)
 		traps[p].position.y = 0.0 if phase >= run.TRAP_UP else (-0.44 if phase >= run.WARNING else -0.58)

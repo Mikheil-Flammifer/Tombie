@@ -1,8 +1,8 @@
 extends RefCounted
 
-const EXITS = ["", "Moss Garden", "Frost Vault", "Ember Pit"]
+const EXITS: Array[String] = ["", "Moss Garden", "Frost Vault", "Ember Pit"]
 # P = player, S = skeleton, ^ = spikes, K = key, 1-3 = exits.
-const MAP = [
+const MAP: Array[String] = [
 	"#########################",
 	"#1#..^....#.#2#.....#.#3#",
 	"#.#.###.#.#.#.###.#.#.#.#",
@@ -26,7 +26,7 @@ const WARNING := 2.2
 const LIMIT := 120.0
 const MAX_HEARTS := 4
 const SPEED := 4.6
-const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 enum State { READY, PLAYING, ESCAPED, CAUGHT, TIME_UP }
 
 class Walker:
@@ -34,7 +34,7 @@ class Walker:
 	var target: Vector2i
 	var progress := 0.0
 
-	func _init(start: Vector2i):
+	func _init(start: Vector2i) -> void:
 		cell = start
 		target = start
 
@@ -61,17 +61,17 @@ var player: Walker
 var enemies: Array[Walker] = []
 var keys: Array[Vector2i] = []
 var spikes: Array[Vector2i] = []
-var gates := {}
+var gates: Dictionary[Vector2i, int] = {}
 var shield := 0.0
 var stage_time := 0.0
 var message := ""
 var message_time := 0.0
 var _turn := Vector2i.ZERO
 var _turn_time := 0.0
-var _distances := {}
+var _distances: Dictionary[Vector2i, int] = {}
 
 
-func _init():
+func _init() -> void:
 	for y in MAP.size():
 		for x in MAP[y].length():
 			var p := Vector2i(x, y)
@@ -90,8 +90,8 @@ func floor_at(p: Vector2i) -> bool:
 
 
 # A single flood fill gives every pursuer a path around walls.
-func _update_distances():
-	var queue := [player.cell]
+func _update_distances() -> void:
+	var queue: Array[Vector2i] = [player.cell]
 	_distances = {player.cell: 0}
 	var index := 0
 	while index < queue.size():
@@ -108,12 +108,12 @@ func trap_phase(p: Vector2i) -> float:
 	return fmod(stage_time + p.x * 0.51 + p.y * 0.77, 3.6)
 
 
-func _notice(text: String):
+func _notice(text: String) -> void:
 	message = text
 	message_time = 1.3
 
 
-func _arrive():
+func _arrive() -> void:
 	var p := player.cell
 	if keys.has(p):
 		keys.erase(p)
@@ -131,7 +131,7 @@ func _arrive():
 	_update_distances()
 
 
-func _move_player(direction: Vector2i, delta: float):
+func _move_player(direction: Vector2i, delta: float) -> void:
 	_turn_time -= delta
 	if direction != Vector2i.ZERO and direction != player.target - player.cell:
 		_turn = direction
@@ -147,7 +147,7 @@ func _move_player(direction: Vector2i, delta: float):
 		_arrive()
 
 
-func _chase(delta: float):
+func _chase(delta: float) -> void:
 	var speed := 1.65
 	for i in enemies.size():
 		var enemy := enemies[i]
@@ -163,7 +163,7 @@ func _chase(delta: float):
 			_hurt()
 
 
-func _hurt():
+func _hurt() -> void:
 	if shield > 0.0:
 		return
 	hearts -= 1
@@ -173,7 +173,7 @@ func _hurt():
 		state = State.CAUGHT
 
 
-func tick(delta: float, direction: Vector2i):
+func tick(delta: float, direction: Vector2i) -> void:
 	if state == State.READY and direction != Vector2i.ZERO:
 		state = State.PLAYING
 	if state != State.PLAYING:

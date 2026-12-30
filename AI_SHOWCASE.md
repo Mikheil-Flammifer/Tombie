@@ -1,4 +1,4 @@
-# How AI helped test Tombie’s three exits
+# How AI helped test two views of Tombie
 
 I started with a booth game idea in JetBrains Rider. A runner gets two minutes to escape a maze while skeletons give chase. The player should be able to choose one of three exits, even on a first visit.
 
@@ -10,4 +10,10 @@ The agent wrote a [playtest](tests/check.gd) that tries all six key orders for e
 
 Moving the gates into separate alcoves made the choice deliberate. On the new layout, the simulated runner reached its intended gate in 17 of 18 attempts. Every exit had a winning route. A separate rendered check sent a right-arrow input, then pressed R and verified that the starting position and two-minute timer returned.
 
-I could repeat all eighteen routes after a layout change with one command. When we ran the checks again before starting work on the chase camera, we [recorded the results for each gate](docs/ROADMAP.md#functional-checks). That leaves a different question for live playtesting at the booth. Can a new player spot the keys and understand the spike warning without help?
+I could repeat all eighteen routes after a layout change with one command. When we ran the checks again before starting work on the chase camera, we [recorded the results for each gate](docs/ROADMAP.md#functional-checks).
+
+## Following the runner into the tomb
+
+I wanted the player to see a human adventurer running between stone walls. With Codex through JetBrains Air, we added an articulated runner and a collision-aware camera. A first rendered pass showed a washed-out floor and torches hanging in midair. We adjusted sunlight and gave the courtyard torches stone pedestals.
+
+The original grid tests still passed when the new typing rules exposed a compilation error in the HUD. The tests never loaded it. We added [scene checks](tests/foundation.gd) and a [third-person route test](tests/tomb.gd) that moves through both branches using camera-relative controls. A local run collected all three relics and reached the exit with 90.55 seconds left. That gives us a repeatable route for testing geometry changes. We still need first-time players to tell us whether the landmarks are clear.

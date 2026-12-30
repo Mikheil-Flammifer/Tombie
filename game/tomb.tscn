@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/tomb.gd" id="1"]
+[ext_resource type="Script" path="res://game/levels/tomb.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/player/runner.tscn" id="3"]
+[ext_resource type="Script" path="res://game/ui/tomb_hud.gd" id="4"]
+
+[node name="Tomb" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Maze" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Runner" parent="." instance=ExtResource("3")]
+
+[node name="HUD" type="Node2D" parent="."]
+script = ExtResource("4")

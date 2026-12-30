@@ -3,8 +3,12 @@ config_version=5
 [application]
 
 config/name="Tombie"
-run/main_scene="res://game/main.tscn"
+run/main_scene="res://game/tomb.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
 
 [display]
 
@@ -14,6 +18,61 @@ window/size/window_width_override=1152
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/aspect="keep"
+
+[input]
+
+move_forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":87), Object(InputEventKey,"keycode":4194320)]
+}
+move_back={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":83), Object(InputEventKey,"keycode":4194322)]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":65), Object(InputEventKey,"keycode":4194319)]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":68), Object(InputEventKey,"keycode":4194321)]
+}
+jump={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":32)]
+}
+restart={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":82)]
+}
+play_again={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194309)]
+}
+look_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":74)]
+}
+look_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":76)]
+}
+look_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":73)]
+}
+look_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":75)]
+}
+
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Enemies"
+3d_physics/layer_4="Triggers"
+3d_physics/layer_5="Projectiles"
 
 [rendering]
 

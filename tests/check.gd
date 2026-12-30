@@ -5,16 +5,16 @@ const ORDERS = [[0,1,2], [0,2,1], [1,0,2], [1,2,0], [2,0,1], [2,1,0]]
 var failed := false
 
 
-func check(condition: bool, description: String):
+func check(condition: bool, description: String) -> void:
 	if not condition:
 		push_error(description)
 		failed = true
 
 
-func _initialize():
+func _initialize() -> void:
 	for route in range(1, 4):
 		var wins := 0
-		for order in ORDERS:
+		for order: Array in ORDERS:
 			var run := Run.new()
 			if traverse(run, order, route):
 				check(run.route == route and run.score > 800, "Exit and score")
@@ -39,13 +39,13 @@ func _initialize():
 
 
 # Follow shortest paths, leaving normal movement, enemies and traps enabled.
-func traverse(run, order: Array, gate: int) -> bool:
-	var targets := []
-	for index in order:
+func traverse(run: Run, order: Array, gate: int) -> bool:
+	var targets: Array[Vector2i] = []
+	for index: int in order:
 		targets.append(run.keys[index])
 	targets.append(run.gates.find_key(gate))
 	for goal in targets:
-		var path := []
+		var path: Array[Vector2i] = []
 		var p: Vector2i = goal
 		if not run._distances.has(p):
 			return false
