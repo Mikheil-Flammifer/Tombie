@@ -33,7 +33,10 @@ Run these from the project root:
 ```sh
 godot --headless --path . --script res://tests/maze_layout.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/maze_greybox.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/maze_traversal.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/camera_collision.gd
 ```
 
-Tests check layout reachability and deterministic variants, wall/floor/ramp collision, a physics capsule climbing and descending the ramp, event delivery, local minimap filtering, and camera wall collision. They do not test every route, every camera angle, actual player-facing readability, controller hardware or the final gameplay loop. Coordinate with Mikheil on his camera interface, skeleton navigation, actual stage transitions, asset dimensions and trigger contracts before treating this environment as integrated. The current sample layouts are short for rapid testing; run-length tuning and more complex variation remain to be measured in the real chase.
+Tests check layout reachability and deterministic variants, wall/floor/ramp collision, a physics capsule crossing every graph connection in both directions across the six stage/variant combinations, event delivery, local minimap filtering, and camera wall collision. They do not test complete routes with the real runner, every camera angle, actual player-facing readability, controller hardware or the final gameplay loop. Coordinate with Mikheil on his camera interface, skeleton navigation, actual stage transitions, asset dimensions and trigger contracts before treating this environment as integrated. The current sample layouts are short for rapid testing; run-length tuning and more complex variation remain to be measured in the real chase.
+
+An isolated combination of `konstantine` commit `d14a91e` and `mikheil` commit `c4bd6fe` passed the maze layout, greybox, player movement and integrated playground checks. This is a compatibility check, not a branch merge or a joint visual playtest; those branches may change.
