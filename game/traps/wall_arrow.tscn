@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/traps/wall_arrow.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/art/traps/wall_arrow.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="Button"]
+size = Vector3(2.52, 0.16, 1.055)
+
+[sub_resource type="BoxShape3D" id="Bolt"]
+size = Vector3(1.2, 0.18, 0.17)
+
+[node name="WallArrow" type="Node3D"]
+script = ExtResource("1")
+warning_time = 0.37
+active_time = 0.38
+
+[node name="Visual" parent="." instance=ExtResource("2")]
+
+[node name="Button" type="ShapeCast3D" parent="."]
+position = Vector3(0, 0.08, 0)
+enabled = false
+shape = SubResource("Button")
+target_position = Vector3(0, 0, 0)
+collision_mask = 2
+
+[node name="Hazard" type="ShapeCast3D" parent="."]
+enabled = false
+shape = SubResource("Bolt")
+target_position = Vector3(0, 0, 0)
+collision_mask = 2

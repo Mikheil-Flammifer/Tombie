@@ -21,6 +21,8 @@ const START_PITCH := -0.155
 var _steering := 0.0
 var _grace_left := 0.0
 var _jump_left := 0.0
+var _stumble_left := 0.0
+var _stumble_duration := 0.0
 
 
 func reset_at(spawn: Vector3, yaw: float = 0.0) -> void:
@@ -30,12 +32,22 @@ func reset_at(spawn: Vector3, yaw: float = 0.0) -> void:
 	_steering = 0.0
 	_grace_left = 0.0
 	_jump_left = 0.0
+	_stumble_left = 0.0
 	if pivot:
 		pivot.rotation.x = START_PITCH
 	model.rotation.y = 0.0
+	model.rotation.x = 0.0
 	model.visible = true
 	model.reset_pose()
 	reset_physics_interpolation()
+
+
+## External hits can interrupt a stride. Steering and gravity stay active.
+func stumble(seconds: float) -> void:
+	if _stumble_left > 0.0 or seconds <= 0.0:
+		return
+	_stumble_duration = seconds
+	_stumble_left = seconds
 
 
 func look(motion: Vector2) -> void:
@@ -55,6 +67,10 @@ func run_forward(steer: float, jump: bool, delta: float) -> void:
 ## Call once per physics tick. A separate camera rig can supply its world yaw.
 func move(input: Vector2, jump: bool, delta: float, camera_yaw: float = global_rotation.y) -> void:
 	var desired := input.limit_length().rotated(-camera_yaw) * SPEED
+	if _stumble_left > 0.0:
+		desired *= 0.22
+		_stumble_left = maxf(0.0, _stumble_left - delta)
+		model.rotation.x = -0.43 * sin(PI * _stumble_left / _stumble_duration)
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := BRAKING if desired.is_zero_approx() else ACCELERATION
 	if not is_on_floor():
