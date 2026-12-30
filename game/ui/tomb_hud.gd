@@ -97,7 +97,7 @@ func _draw() -> void:
 	elif run.state == EscapeRun.State.READY:
 		draw_rect(Rect2(304, 688, 672, 84), INK)
 		_label("Find three gold relics and reach the turquoise gate", Vector2(640, 712), 21, GOLD)
-		_label("WASD   Move      •      Mouse   Look      •      Space   Jump      •      R   Restart", Vector2(640, 747), 16, IVORY)
+		_label("W   Start run      •      A / D   Steer      •      Space   Jump      •      R   Restart", Vector2(640, 747), 16, IVORY)
 	elif _time > 0 and _text != "":
 		draw_rect(Rect2(422, 708, 436, 54), INK)
 		_label(_text, Vector2(640, 735), 20, GOLD)

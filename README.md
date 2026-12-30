@@ -6,16 +6,17 @@ A third-person maze escape for [Cloud9 × JetBrains, Category 3](https://cloud9.
 
 Open `project.godot` in [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) and press **F5**, or run `godot --path .` from the project root. The demo runs offline and generates the adventurer and tomb geometry in Godot.
 
-| Control | Action |
-| --- | --- |
-| WASD or arrow keys | Run relative to the camera |
-| Mouse or IJKL | Look around |
-| Space | Jump |
-| Esc / click | Release / recapture the mouse |
-| R | Restart |
-| Enter on the results screen | Play again |
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Start running | Tap W or ↑ | Push the left stick forward or tap D-pad up |
+| Steer | A / D or ← / → | Left stick or D-pad left / right |
+| Jump | Space | South button (A) |
+| Restart | R | North button (Y) |
+| Play again after a result | Enter | Start |
 
-The timer starts with movement or a jump. Gold markers on the north-up map disappear as you collect relics. The white arrow shows the camera heading. Each relic earns 100 points. Escape adds 500 plus 10 per remaining second, rounded up. The results screen resets after eight seconds.
+Steering or jumping also starts the run. Release the controls to keep running straight. There is no brake or reverse. The mouse or IJKL turns the view and running direction. Esc releases the mouse and a click captures it again.
+
+Gold markers on the north-up map disappear as you collect relics. The white arrow shows the camera heading. Each relic earns 100 points. Escape adds 500 plus 10 per remaining second, rounded up. The results screen resets after eight seconds.
 
 ### Overhead maze
 
@@ -32,9 +33,10 @@ Run these from the project root. The [GitHub workflow](.github/workflows/godot.y
 ```sh
 godot --headless --path . --script res://tests/check.gd
 godot --headless --path . --script res://tests/foundation.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/player_movement.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/tomb.gd
 ```
 
-The first suite tries 18 routes through the overhead maze. The second checks controls, collision layers, player triggers and the original scene. The third loads the default scene, jumps, runs into a wall, checks the camera and plays a complete escape through both relic branches.
+The suites cover 18 routes through the overhead maze, scene and collision settings, movement and jump timing, and a complete third-person escape using continuous steering.
 
 [MIT license](LICENSE)

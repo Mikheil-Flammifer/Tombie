@@ -20,6 +20,9 @@ var _legs: Array[Node3D] = []
 var _knees: Array[Node3D] = []
 var _phase := 0.0
 var _stride := 0.0
+var _air_blend := 0.0
+var _rise_blend := 0.0
+var _landing := 0.0
 var _box := Forms.block()
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
 
@@ -35,7 +38,7 @@ func _ready() -> void:
 	_face()
 	for side: int in [-1, 1]:
 		_limb_pair(side)
-	animate(0, 0, false)
+	reset_pose()
 
 
 func _part(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3) -> MeshInstance3D:
@@ -148,22 +151,42 @@ func _limb_pair(side: int) -> void:
 	_detail(knee, Vector3(0, -0.452, -0.049), Vector3(0.175, 0.041, 0.28), HAIR)
 
 
-func animate(delta: float, speed: float, airborne: bool) -> void:
-	_stride = move_toward(_stride, speed, delta * 7.0) if delta > 0 else 0.0
+func reset_pose() -> void:
+	_phase = 0.0
+	_stride = 0.0
+	_air_blend = 0.0
+	_rise_blend = 0.0
+	_landing = 0.0
+	animate(0, 0, 0, true, 0)
+
+
+func animate(delta: float, speed: float, vertical: float, grounded: bool, impact: float) -> void:
+	_stride = move_toward(_stride, speed, delta * 7.0)
+	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 12.0)
+	if not grounded:
+		_rise_blend = smoothstep(-1.8, 1.8, vertical)
+	_landing = move_toward(_landing, 0.0, delta * 6.0)
+	if grounded and impact > 2.0:
+		_landing = clampf(impact / 7.0, 0.0, 1.0)
+	var compression := sin(_landing * PI) * (1.0 - _air_blend)
 	_phase += delta * lerpf(2.4, 18.0, _stride)
-	var swing := sin(_phase) * _stride
-	_hips.position.y = 0.883 + 0.006 * sin(_phase) + _stride * (0.024 - 0.048 * cos(2.0 * _phase))
-	_chest.rotation = Vector3(-0.155 * _stride, -0.208 * swing, 0.032 * swing)
+	var ground_stride := _stride * (1.0 - _air_blend)
+	var swing := sin(_phase) * ground_stride
+	var bob := ground_stride * (0.024 - 0.048 * cos(2.0 * _phase))
+	_hips.position.y = 0.883 + 0.006 * sin(_phase) + bob - 0.065 * compression
+	_chest.rotation = Vector3(-0.155 * _stride - 0.17 * compression, -0.208 * swing, 0.032 * swing)
 	_head.rotation = Vector3(0.11 * _stride, 0.15 * swing, 0)
 	_scarf.rotation.x = -0.5 * _stride - 0.1 * sin(_phase * 2)
 	for i in 2:
 		var phase := _phase + PI * i
 		var bend := maxf(0, cos(phase + 0.4))
-		_legs[i].rotation.x = 0.055 + _stride * (0.1 + 0.68 * sin(phase) + 0.47 * bend)
-		_knees[i].rotation.x = -0.11 - _stride * (0.17 + 1.32 * bend)
-		_arms[i].rotation.x = -0.11 - _stride * (0.35 + 0.91 * sin(phase))
+		var thigh := 0.055 + _stride * (0.1 + 0.68 * sin(phase) + 0.47 * bend)
+		var knee := -0.11 - _stride * (0.17 + 1.32 * bend)
+		var arm := -0.11 - _stride * (0.35 + 0.91 * sin(phase))
+		var air_thigh := lerpf(0.44, 1.23, _rise_blend) if i == 0 else lerpf(0.08, -0.28, _rise_blend)
+		var air_arm := lerpf(-0.32, -0.85, _rise_blend) if i == 0 else lerpf(0.18, 0.95, _rise_blend)
+		_legs[i].rotation.x = lerpf(thigh, air_thigh, _air_blend) + compression * 0.31
+		_knees[i].rotation.x = lerpf(knee, lerpf(-0.47, -1.1, _rise_blend), _air_blend) - compression * 0.62
+		_arms[i].rotation.x = lerpf(arm, air_arm, _air_blend)
+		_arms[i].rotation.z = (1.0 if i == 1 else -1.0) * (0.12 + _air_blend * (0.46 - _rise_blend * 0.31))
 		_elbows[i].rotation.x = 0.21 + _stride * (1.03 - 0.18 * sin(phase))
-		if airborne:
-			_legs[i].rotation.x = 1.23 if i == 0 else -0.28
-			_knees[i].rotation.x = -1.1
-			_arms[i].rotation.x = -0.85 if i == 0 else 0.95
