@@ -32,9 +32,10 @@ Run these from the project root. The [GitHub workflow](.github/workflows/godot.y
 ```sh
 godot --headless --path . --script res://tests/check.gd
 godot --headless --path . --script res://tests/foundation.gd
+godot --headless --path . --script res://tests/movement_playground.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/tomb.gd
 ```
 
-The first suite tries 18 routes through the overhead maze. The second checks controls, collision layers, player triggers and the original scene. The third loads the default scene, jumps, runs into a wall, checks the camera and plays a complete escape through both relic branches.
+The first suite tries 18 routes through the overhead maze. The second checks controls, collision layers, player triggers and the original scene. The playground suite checks its generated collision geometry. The final suite loads the default scene, jumps, runs into a wall, checks the camera and plays a complete escape through both relic branches.
 
 [MIT license](LICENSE)

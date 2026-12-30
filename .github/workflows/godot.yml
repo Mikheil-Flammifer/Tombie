@@ -37,4 +37,5 @@ jobs:
           check_godot --editor --quit-after 30
           check_godot --script res://tests/check.gd
           check_godot --script res://tests/foundation.gd
+          check_godot --script res://tests/movement_playground.gd
           check_godot --fixed-fps 60 --script res://tests/tomb.gd
