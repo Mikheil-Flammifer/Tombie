@@ -1,0 +1,9 @@
+.godot/
+builds/
+export_credentials.cfg
+*.tmp
+Download-Rider.cmd
+.idea/*
+!.idea/.gitignore
+!.idea/indexLayout.xml
+!.idea/vcs.xml
