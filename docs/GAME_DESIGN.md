@@ -1,5 +1,7 @@
 # Tombie · Third-person game design
 
+> This is an earlier design and contains superseded proposals. The current agreed concept is in [GAME_IDEA.md](GAME_IDEA.md), including automatic running, immediate defeat at dead ends, nearby-only mapping and two branching rounds.
+
 The [playable 3D maze](../README.md) includes a third-person runner, three relics and one exit. Skeletons, traps and a second stage are planned for this view. See the [roadmap](ROADMAP.md#third-person-build-order) for the full design.
 
 ## The escape

@@ -1,5 +1,7 @@
 # Tombie 3D development checklist
 
+> This checklist predates the current [game idea](GAME_IDEA.md). Treat conflicting gameplay tasks as outdated until the checklist is revised.
+
 Work through the [roadmap](ROADMAP.md#third-person-build-order) one playable change at a time. Use the [game design](GAME_DESIGN.md) for starting measurements. Check off each task after verifying it. Save results that illustrate how Rider and JetBrains Air helped us solve a problem for the [AI workflow story](ROADMAP.md#ai-workflow-evidence).
 
 ## 1. Technical foundation

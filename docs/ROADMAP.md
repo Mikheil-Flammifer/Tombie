@@ -1,5 +1,7 @@
 # Tombie 3D development roadmap
 
+> This roadmap predates the current [game idea](GAME_IDEA.md). Its gameplay rules and priorities need revision where they conflict with that concept.
+
 Tombie is a two-minute 3D tomb escape for a busy event booth. A visitor should be able to start without coaching, outwit a skeleton, choose a route and hand the controls to the next player.
 
 **Current build** — The [third-person demo](../README.md#play-the-3d-maze) has an animated human runner, solid stone walls, a chase camera, a minimap, three relics and one escape gate. The [overhead maze](../game/main.tscn) remains playable separately.

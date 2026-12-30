@@ -23,7 +23,7 @@ The earlier [overhead scene](game/main.tscn) remains playable with **F6** or `go
 
 ## Development
 
-See the [technical design](docs/TECHNICAL_DESIGN.md), [roadmap](docs/ROADMAP.md), [phase checklist](docs/DEVELOPMENT_LAYERS.md) and [game design](docs/GAME_DESIGN.md). The [bonus case study](AI_SHOWCASE.md) records how we used Codex through JetBrains Air in Rider to build and test the game.
+The [game idea](docs/GAME_IDEA.md) records the current direction for the hackathon and takes precedence over older plans where they differ. See also the [technical design](docs/TECHNICAL_DESIGN.md), [roadmap](docs/ROADMAP.md), [phase checklist](docs/DEVELOPMENT_LAYERS.md) and earlier [game design](docs/GAME_DESIGN.md). The [bonus case study](AI_SHOWCASE.md) records how we used Codex through JetBrains Air in Rider to build and test the game.
 
 ## Automated checks
 
