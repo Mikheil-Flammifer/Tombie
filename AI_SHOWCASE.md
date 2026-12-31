@@ -25,3 +25,7 @@ Our team chose continuous running. When Codex added momentum, the old route test
 ## Checking the camera together
 
 When we connected Konstantine’s camera to the runner, Codex helped us turn the [playground route](tests/playground_integration.gd) into a repeatable test in JetBrains Air. The first run passed without a window, then missed a turn when the desktop mouse moved during capture. We filtered live mouse motion in the test and sent a known mouse movement to check steering. With one command we could replay both jumps and inspect the same corners after each change. The captured frames also showed the controls covering the runner’s boots at the start, so we moved the hint above the character.
+
+## Why the jackal turned white
+
+Mikheil wanted a warmer Egyptian fantasy tomb and asked to review the props before placing them in the maze. We used Codex in JetBrains Air to script seven models in Blender and build a [Godot gallery](art/README.md#tomb-props). In the first render, the dark jackal and pale bones both came out white. Codex compared the exported colour data with Godot’s imported materials. The colours were still there, but the stone material ignored them. One shared material restored the paint across the set. A [test](tests/tomb_props.gd) now checks every painted surface after import.

@@ -49,3 +49,28 @@ Each object is one module. The Blender scene spaces them apart for inspection. F
 | `ramp.glb` | Horizontal cell centre at the lower floor elevation. Rises from Z = +2.5 m to Z = −2.5 m. Place it 1.5 m below the layout's higher cell centre. Rotate around Y to face uphill. | 1,856 |
 
 These are visual meshes. Keep the level's World colliders and replace only the box visuals. For a wall place the pivot on the cell boundary, 2.5 m from the centre. For a ramp the centre of the walking surface is 0.75 m above its pivot. Avoid rotating the mesh into the slope twice. The [test lane](../tests/chase_preview.gd) shows the placement and independent box colliders. Maze integration and performance on the booth hardware still need review.
+
+## Tomb props
+
+![Jackal and falcon guardians, two sarcophagi and three sets of bones in the Godot gallery](source/tomb_props/gallery.png)
+
+Open the [gallery](../tests/prop_gallery.tscn) in Godot and press **F6**. Keys **1–7** isolate each prop. Drag with the left mouse button to turn it, scroll to zoom, press **0** for the full collection and **H** to toggle help. The warm lights, dust and contact shadows belong to the preview. The playable maze is unchanged.
+
+Each [prop scene](../game/props/) has a `Node3D` root and one `Visual` child with the [imported model](../game/art/tomb_props/). Use the scene when placing props later so the mesh can be replaced independently. These are static decorations with no collision, triggers or movement scripts.
+
+| Key | Prop | Width × height × depth (m) | Triangles |
+| --- | --- | --- | ---: |
+| 1 | [Jackal guardian](source/tomb_props/jackal_guardian.blend) | 1.56 × 3.60 × 1.12 | 31,906 |
+| 2 | [Falcon guardian](source/tomb_props/falcon_guardian.blend) | 1.38 × 3.46 × 1.04 | 31,962 |
+| 3 | [Sun sarcophagus](source/tomb_props/sun_sarcophagus.blend) | 0.94 × 2.38 × 0.80 | 17,914 |
+| 4 | [Broken sarcophagus](source/tomb_props/broken_sarcophagus.blend) | 1.09 × 2.38 × 0.84 | 18,398 |
+| 5 | [Bone scatter](source/tomb_props/bone_scatter.blend) | 0.84 × 0.08 × 0.73 | 5,552 |
+| 6 | [Buried ribs](source/tomb_props/buried_ribs.blend) | 0.83 × 0.25 × 0.97 | 8,670 |
+| 7 | [Fallen sentinel](source/tomb_props/fallen_sentinel.blend) | 1.53 × 0.24 × 1.66 | 21,860 |
+
+### Placement and editing
+
+- All pivots are at floor height. Statues stand on the centre of their plinth. The staff projects to one side. Both sarcophagi face Godot −Z and have their backs at Z = 0. The broken lid rests at an angle.
+- The low scatter is for occasional use underfoot. The full skeleton and rib cage are taller. Leave clear space around pressure plates, trap warnings and jump landings when planning the layout.
+- The original Blender 5.3 sources use metres and face +Y. Export each file as GLB with Y up and the active `Pigment` vertex colours. The colours include baked shading. Keep the `Carved stone` material name and the Godot import mapping to [painted stone](../game/art/tomb_props/carved_stone.tres) to display them.
+- After import run `godot --headless --path . --script res://tests/tomb_props.gd` to check scale, pivots, paint and preview selection. Profile repeated instances before deciding how many to place in the maze.
