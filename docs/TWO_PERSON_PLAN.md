@@ -15,9 +15,9 @@ Each person works on their own branch; `main` contains work that has been review
 ### Current starting point
 
 - `main` contains the automatic-running prototype and a separate collision playground. The two are not yet integrated. The prototype still has one fixed maze, a full minimap, three relics, one gate, a timer and a results screen.
-- The separate camera rig was developed and pushed on `feature/camera-rig`; it follows a target, accepts look input and has collision tests. Konstantine's new `konstantine` branch starts from that work, so **do not reimplement or cherry-pick the camera onto it again**. It is not yet on `main`.
+- The separate camera rig was developed on `feature/camera-rig` and is now on `main`. It follows a target, accepts look input and has collision tests; it still needs runner integration and visual playtesting.
 - Mikheil should create `mikheil` from the latest `main` once he has safely preserved any local work. If he already has unpublished work, inspect and preserve it first, then agree how to bring it into his branch. Do not overwrite or reset it.
-- This plan was first written on `konstantine`; Mikheil can read it on `main` **after it is merged** or on `konstantine` after that branch is pushed. Do not assume either step has happened.
+- This plan is on `main`. Later branch-specific changes become available to the other person after they are pushed or merged.
 - A local editor-generated `project.godot` change exists in Konstantine's workspace. Preserve and inspect it separately; do not silently commit it as part of this plan or discard it.
 
 ## Game requirements
@@ -94,7 +94,7 @@ The existing automated movement test measured roughly 1.26 m jump height and 4.1
 
 ### Konstantine — `konstantine`
 
-- [ ] Review the existing `game/camera/` rig and [integration contract](../game/camera/README.md) on this branch. Its current interface accepts an assigned target, mouse/stick look input and reports smoothed world yaw.
+- [x] Review the existing `game/camera/` rig and [integration contract](../game/camera/README.md). Its current interface accepts an assigned target, mouse/stick look input and reports smoothed world yaw.
 - [ ] Test follow smoothing, pitch limits, mouse/stick sensitivity, spring-arm wall collision and gradual recovery. Improve tests for real problems discovered, especially corner visibility.
 - [ ] Keep the rig independent of the runner and do not capture input twice. Agree with Mikheil whether mouse/camera look also changes running direction; preserve nonstop movement either way.
 - [ ] Review the integrated playground for clipping and visibility at speed. Do not edit Mikheil's runner files in parallel.

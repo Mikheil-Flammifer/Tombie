@@ -62,6 +62,22 @@ func _run() -> void:
 	_check(rig.arm.spring_length < 3.5, "Camera does not recover its full distance instantly")
 	await _frames(120)
 	_check(rig.arm.get_hit_length() > 3.5, "Camera recovers after wall removal")
+	# Turn the view by 90 degrees and place a wall behind that new heading.
+	var corner_wall := StaticBody3D.new()
+	corner_wall.collision_layer = 1
+	var corner_shape := BoxShape3D.new()
+	corner_shape.size = Vector3(0.4, 5, 8)
+	var corner_collision := CollisionShape3D.new()
+	corner_collision.shape = corner_shape
+	corner_wall.add_child(corner_collision)
+	corner_wall.position = Vector3(2.5, 1.6, 0)
+	root.add_child(corner_wall)
+	rig.reset_view(-PI / 2.0)
+	await _frames(20)
+	_check(rig.arm.get_hit_length() < 2.0, "Wall collision works after a 90-degree turn")
+	corner_wall.free()
+	await _frames(120)
+	_check(rig.arm.get_hit_length() > 3.5, "Camera recovers after turning away from a wall")
 	target.free()
 	rig.free()
 	if not _failed:
