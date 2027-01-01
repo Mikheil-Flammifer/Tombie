@@ -77,22 +77,24 @@ Each [prop scene](../game/props/) has a `Node3D` root and one `Visual` child wit
 
 ## Underground lighting
 
-Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move with WASD, jump with Space and restart with R. **L** switches quality and **H** hides the controls. The preview uses the existing runner and props in a separate, roofed passage. It leaves the playable maze and project settings alone.
+Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move with WASD, jump with Space and restart with R. **L** switches quality and **H** hides the controls. This standalone crypt preview uses a muted slate tunic and a rust scarf. The runner keeps its default colours in other scenes. **F5** still starts the original maze.
 
-![Baked torchlight, guardian statues and the runner in the roofed passage](source/torch_hall.png)
+![A vaulted crypt with hooded wardens, iron braziers and a candlelit gate](source/torch_hall.png)
 
 ### Reusing the light rig
 
-- Each [torch bay](../game/lighting/torch_bay.tscn) spans 5 m along Z. Its pivot is the centre of the floor. Rotate alternate bays by 180° for the baked pattern. Supply separate floor and wall collisions. The bronze bowl faces into the corridor from the left wall at the default orientation.
+- Each [torch bay](../game/lighting/torch_bay.tscn) spans 5 m along Z. Its pivot is the centre of the floor. Rotate alternate bays by 180° for the baked pattern. Supply separate floor and wall collisions. The iron brazier faces into the corridor from the left wall at the default orientation.
 - One mesh surface carries the stonework and its direct and bounced torchlight. The in-game flame uses one additive quad. An unshadowed point light affects nearby objects and fades between 6 m and 9 m from the camera. The vertex colours keep the distant torchlight visible.
-- Use one [underground light rig](../game/lighting/underground_lighting.tscn) per view. Call `bind_actor()` after the character creates its meshes, then `follow(feet, floor_y)` as it moves. Keep just one active WorldEnvironment. The rig supplies cool ambient fill, a warm key spotlight and a blue rim spotlight. There is no sun.
+- Use one [underground light rig](../game/lighting/underground_lighting.tscn) per view. Call `bind_actor()` after the character creates its meshes, then `follow(feet, floor_y)` as it moves. Keep just one active WorldEnvironment. The rig supplies cool ambient fill, a warm key spotlight, a soft rim, distance fog and reduced saturation. There is no sun. Additive flames skip fog to keep the edges of the quads invisible.
 - Reserve visual layer 2 for the runner. Only that layer casts a live shadow or receives the rim. Layer 3 receives the guardian accents. The layers are independent of physics. The example uses one 512 × 512 positional shadow atlas, and the props have soft contact shadows.
 
-### Carved walls
+### Crypt walls and wardens
 
-The [torch bay](../game/art/lighting/torch_hall.glb) contains 25,288 triangles. Recessed braziers alternate with pairs of jackal reliefs. The [shrine wall](../game/lighting/sanctuary_wall.tscn) closes a 5 m passage with 8,892 triangles. Face its local −Z into the corridor. Place a sarcophagus separately so the centre can take a different prop later.
+The [vaulted bay](../game/art/lighting/torch_hall.glb) contains 30,372 triangles. Arched recesses, stone piers and ivy frame an open central lane. The [iron gate](../game/lighting/sanctuary_wall.tscn) closes a 5 m passage with 11,268 triangles in the wall mesh and six small candle quads. Face its local −Z into the corridor.
 
 Both pieces share a [stone material](../game/lighting/baked_stone.tres) and a single 768 × 768 [detail texture](../game/art/lighting/sandstone.png). Keep the texture in linear colour space with mipmaps enabled. Red stores grain and cavity shading. Green and blue store surface slopes. The shader offsets the pattern between bays and reduces its strength on the floor to keep the path clear.
+
+The [hooded warden](../game/props/warden.tscn) is a separate decoration with 15,984 triangles. Its pivot is the centre of the plinth at floor height. The [Blender model](source/tomb_props/warden.blend) faces +Y and exports facing −Z in Godot. Export the selected mesh as GLB with Y up, active `Pigment` vertex colours and the `Weathering` UV layer. The [limestone shader](../game/lighting/limestone.gdshader) adds grain to the baked creases. Place the blocker and contact shadow with the statue. The earlier animal guardians and sarcophagi remain available in the prop gallery.
 
 ### Rebuilding the light bake
 
@@ -115,7 +117,7 @@ The profile repeats the same two-jump run with a fixed simulation step. It times
 
 | Mode | 3D resolution | Runner shadows | Median of mean frame times | Peak draw calls |
 | --- | --- | --- | ---: | ---: |
-| Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.46 ms | 223 |
-| Low power | 1024 × 640, no MSAA | Contact | 3.34 ms | 162 |
+| Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.97 ms | 149 |
+| Low power | 1024 × 640, no MSAA | Contact | 3.51 ms | 88 |
 
 The 2D controls keep full resolution in both modes. Individual run times overlapped. These measurements cover the preview alone. Repeat the profile on the booth PC and test again after maze integration.

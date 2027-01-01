@@ -9,7 +9,7 @@ shader = ExtResource("3_flame")
 
 [sub_resource type="QuadMesh" id="Billboard"]
 material = SubResource("Flame")
-size = Vector2(2.54, 2.54)
+size = Vector2(1.94, 1.94)
 
 [node name="TorchBay" type="Node3D"]
 
@@ -21,14 +21,14 @@ cast_shadow = 0
 lod_bias = 0.55
 
 [node name="Fire" type="MeshInstance3D" parent="."]
-position = Vector3(-1.916, 2.617, 0)
+position = Vector3(-1.924, 2.736, 0)
 cast_shadow = 0
 mesh = SubResource("Billboard")
 
 [node name="Torch" type="OmniLight3D" parent="."]
-position = Vector3(-1.75, 2.62, 0)
-light_color = Color(1, 0.55, 0.21, 1)
-light_energy = 1.5
+position = Vector3(-1.81, 2.716, 0)
+light_color = Color(1, 0.78, 0.55, 1)
+light_energy = 0.79
 light_bake_mode = 0
 omni_range = 5.1
 distance_fade_enabled = true

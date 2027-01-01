@@ -2,6 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://game/art/lighting/sanctuary.glb" id="1"]
 [ext_resource type="ShaderMaterial" path="res://game/lighting/baked_stone.tres" id="2"]
+[ext_resource type="Shader" path="res://game/lighting/flame.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="WaxLight"]
+shader = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="Wick"]
+material = SubResource("WaxLight")
+size = Vector2(0.31, 0.31)
 
 [node name="SanctuaryWall" type="Node3D"]
 
@@ -11,5 +19,37 @@
 material_override = ExtResource("2")
 cast_shadow = 0
 lod_bias = 0.55
+
+[node name="Candles" type="Node3D" parent="."]
+
+[node name="LeftInner" type="MeshInstance3D" parent="Candles"]
+position = Vector3(-1.46, 0.938, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="LeftCentre" type="MeshInstance3D" parent="Candles"]
+position = Vector3(-1.616, 1.048, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="LeftOuter" type="MeshInstance3D" parent="Candles"]
+position = Vector3(-1.772, 0.876, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="RightInner" type="MeshInstance3D" parent="Candles"]
+position = Vector3(1.46, 0.938, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="RightCentre" type="MeshInstance3D" parent="Candles"]
+position = Vector3(1.616, 1.048, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
+
+[node name="RightOuter" type="MeshInstance3D" parent="Candles"]
+position = Vector3(1.772, 0.876, -0.287)
+cast_shadow = 0
+mesh = SubResource("Wick")
 
 [editable path="Stone"]
