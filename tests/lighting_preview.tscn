@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://game/lighting/torch_bay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://game/lighting/underground_lighting.tscn" id="lights"]
 [ext_resource type="PackedScene" path="res://game/player/runner_body.tscn" id="runner"]
-[ext_resource type="PackedScene" path="res://game/art/tomb_kit/wall.glb" id="wall"]
+[ext_resource type="PackedScene" path="res://game/lighting/sanctuary_wall.tscn" id="wall"]
 [ext_resource type="PackedScene" path="res://game/props/jackal_guardian.tscn" id="jackal"]
 [ext_resource type="PackedScene" path="res://game/props/falcon_guardian.tscn" id="falcon"]
 [ext_resource type="PackedScene" path="res://game/props/sun_sarcophagus.tscn" id="sun"]
@@ -77,7 +77,7 @@ position = Vector3(1.35, 0, -3.4)
 rotation_degrees = Vector3(0, 149, 0)
 
 [node name="Shrine" parent="Set" instance=ExtResource("sun")]
-position = Vector3(0, 0, -22.45)
+position = Vector3(0, 0, -22.37)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Shadows" type="Node3D" parent="."]
@@ -108,7 +108,7 @@ rotation_degrees = Vector3(0, 149, 0)
 scale = Vector3(1.13, 1, 1.25)
 
 [node name="Shrine" parent="Shadows" instance=ExtResource("shade")]
-position = Vector3(0, 0.013, -22.04)
+position = Vector3(0, 0.013, -21.96)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(1.92, 1, 1.56)
 

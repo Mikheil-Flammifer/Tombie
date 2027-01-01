@@ -88,11 +88,18 @@ Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move wi
 - Use one [underground light rig](../game/lighting/underground_lighting.tscn) per view. Call `bind_actor()` after the character creates its meshes, then `follow(feet, floor_y)` as it moves. Keep just one active WorldEnvironment. The rig supplies cool ambient fill, a warm key spotlight and a blue rim spotlight. There is no sun.
 - Reserve visual layer 2 for the runner. Only that layer casts a live shadow or receives the rim. Layer 3 receives the guardian accents. The layers are independent of physics. The example uses one 512 × 512 positional shadow atlas, and the props have soft contact shadows.
 
+### Carved walls
+
+The [torch bay](../game/art/lighting/torch_hall.glb) contains 25,288 triangles. Recessed braziers alternate with pairs of jackal reliefs. The [shrine wall](../game/lighting/sanctuary_wall.tscn) closes a 5 m passage with 8,892 triangles. Face its local −Z into the corridor. Place a sarcophagus separately so the centre can take a different prop later.
+
+Both pieces share a [stone material](../game/lighting/baked_stone.tres) and a single 768 × 768 [detail texture](../game/art/lighting/sandstone.png). Keep the texture in linear colour space with mipmaps enabled. Red stores grain and cavity shading. Green and blue store surface slopes. The shader offsets the pattern between bays and reduces its strength on the floor to keep the path clear.
+
 ### Rebuilding the light bake
 
-The [Blender 5.3 source](source/torch_hall.blend) includes linked neighbouring bays to capture light across both seams. The [bake script](source/bake_torch_hall.py) uses CPU Cycles with three diffuse bounces, combines the illumination with the painted stone and exports one [24,120-triangle GLB](../game/art/lighting/torch_hall.glb). There are no lightmap textures. After moving the brazier, update the flame and point light in the Godot bay and rebake.
+The [Blender 5.3 source](source/torch_hall.blend) includes linked neighbouring bays to capture light across both seams. The [bake script](source/bake_torch_hall.py) projects the stone UVs and uses CPU Cycles with three diffuse bounces. It combines the lighting with vertex paint and exports both meshes without lightmap textures. After moving the brazier, update the flame and point light in the Godot bay and rebake. Run the first command only when changing the [sandstone generator](source/sandstone.py).
 
 ```sh
+blender --background --factory-startup --python-exit-code 1 --python art/source/sandstone.py
 blender --background art/source/torch_hall.blend --python-exit-code 1 --python art/source/bake_torch_hall.py
 godot --headless --path . --editor --quit-after 240
 godot --headless --path . --fixed-fps 60 --script res://tests/underground_lighting.gd
@@ -108,7 +115,7 @@ The profile repeats the same two-jump run with a fixed simulation step. It times
 
 | Mode | 3D resolution | Runner shadows | Median of mean frame times | Peak draw calls |
 | --- | --- | --- | ---: | ---: |
-| Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.87 ms | 231 |
-| Low power | 1024 × 640, no MSAA | Contact | 3.62 ms | 170 |
+| Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.46 ms | 223 |
+| Low power | 1024 × 640, no MSAA | Contact | 3.34 ms | 162 |
 
 The 2D controls keep full resolution in both modes. Individual run times overlapped. These measurements cover the preview alone. Repeat the profile on the booth PC and test again after maze integration.

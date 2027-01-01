@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/art/lighting/sanctuary.glb" id="1"]
+[ext_resource type="ShaderMaterial" path="res://game/lighting/baked_stone.tres" id="2"]
+
+[node name="SanctuaryWall" type="Node3D"]
+
+[node name="Stone" parent="." instance=ExtResource("1")]
+
+[node name="Sanctuary" parent="Stone" index="0"]
+material_override = ExtResource("2")
+cast_shadow = 0
+lod_bias = 0.55
+
+[editable path="Stone"]

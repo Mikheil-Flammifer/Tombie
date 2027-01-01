@@ -2,6 +2,7 @@ extends SceneTree
 
 const Preview = preload("res://tests/lighting_preview.tscn")
 const LightingPreview = preload("res://tests/lighting_preview.gd")
+const Stone = preload("res://game/lighting/baked_stone.tres")
 
 var failed := false
 
@@ -33,12 +34,10 @@ func _verify() -> void:
 		var cutoff := torch.distance_fade_begin + torch.distance_fade_length
 		_check(torch.distance_fade_enabled and cutoff <= 9.0,
 				"Distant torches should use baked light only")
-	var structure := preview.get_node("Bays/Section1/Stone/TorchHall") as MeshInstance3D
-	var shell := structure.mesh as ArrayMesh
-	_check(shell.get_surface_count() == 1, "Keep the corridor shell in one surface")
-	_check((shell.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0, "Missing baked light")
-	_check(structure.material_override is ShaderMaterial, "Missing baked stone shader")
-	_check(structure.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Static shadow pass")
+	_check_wall(preview.get_node("Bays/Section1/Stone/TorchHall"), Vector3.AXIS_Z)
+	_check_wall(preview.get_node("BackWall/Stone/Sanctuary"), Vector3.AXIS_X)
+	var texture := Stone.get_shader_parameter(&"sandstone") as Texture2D
+	_check(texture != null, "Missing sandstone detail texture")
 	var toggle := InputEventKey.new()
 	toggle.keycode = KEY_L
 	toggle.pressed = true
@@ -67,6 +66,17 @@ func _verify() -> void:
 	if not failed:
 		print("Underground lighting, baked mesh, both quality modes and running lane passed")
 	quit(1 if failed else 0)
+
+
+func _check_wall(structure: MeshInstance3D, axis: int) -> void:
+	var shell := structure.mesh as ArrayMesh
+	var attributes := shell.surface_get_format(0)
+	_check(shell.get_surface_count() == 1, "Keep each wall in a single mesh surface")
+	_check(absf(shell.get_aabb().size[axis] - 5.0) < 0.001, "Wall should fit the 5 m grid")
+	_check((attributes & Mesh.ARRAY_FORMAT_COLOR) != 0, "Missing baked light")
+	_check((attributes & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "Missing sandstone UVs")
+	_check(structure.material_override == Stone, "Walls should share the stone material")
+	_check(structure.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Static shadow pass")
 
 
 func _check(ok: bool, message: String) -> void:
