@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/art/lighting/torch_hall.glb" id="1_shell"]
+[ext_resource type="Shader" path="res://game/lighting/baked_stone.gdshader" id="2_stone"]
+[ext_resource type="Shader" path="res://game/lighting/flame.gdshader" id="3_flame"]
+
+[sub_resource type="ShaderMaterial" id="Painted"]
+shader = ExtResource("2_stone")
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("3_flame")
+
+[sub_resource type="QuadMesh" id="Billboard"]
+material = SubResource("Flame")
+size = Vector2(2.54, 2.54)
+
+[node name="TorchBay" type="Node3D"]
+
+[node name="Stone" parent="." instance=ExtResource("1_shell")]
+
+[node name="TorchHall" parent="Stone" index="0"]
+material_override = SubResource("Painted")
+cast_shadow = 0
+lod_bias = 0.55
+
+[node name="Fire" type="MeshInstance3D" parent="."]
+position = Vector3(-1.916, 2.617, 0)
+cast_shadow = 0
+mesh = SubResource("Billboard")
+
+[node name="Torch" type="OmniLight3D" parent="."]
+position = Vector3(-1.75, 2.62, 0)
+light_color = Color(1, 0.55, 0.21, 1)
+light_energy = 1.5
+light_bake_mode = 0
+omni_range = 5.1
+distance_fade_enabled = true
+distance_fade_begin = 6.0
+distance_fade_length = 3.0
+
+[editable path="Stone"]

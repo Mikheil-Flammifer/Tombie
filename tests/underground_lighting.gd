@@ -1,0 +1,75 @@
+extends SceneTree
+
+const Preview = preload("res://tests/lighting_preview.tscn")
+const LightingPreview = preload("res://tests/lighting_preview.gd")
+
+var failed := false
+
+
+func _initialize() -> void:
+	_verify.call_deferred()
+
+
+func _verify() -> void:
+	var preview := Preview.instantiate() as LightingPreview
+	root.add_child(preview)
+	var lighting := preview.lighting
+	var environment := (lighting.get_node("Ambient") as WorldEnvironment).environment
+	_check(environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR,
+			"Use underground ambient light")
+	_check(root.positional_shadow_atlas_size <= 512, "Oversized shadow atlas")
+	_check(lighting.key.shadow_enabled and lighting.key.shadow_caster_mask == 2,
+			"Only the runner should cast a live shadow")
+	_check(lighting.rim.light_cull_mask == 2, "The rim should only light the runner")
+	var parts := preview.runner.model.find_children("*", "MeshInstance3D", true, false)
+	_check(not parts.is_empty(), "The preview needs an actor")
+	for mesh: MeshInstance3D in parts:
+		_check(mesh.get_layer_mask_value(2), "Actor missing from rim and shadow layer")
+	for light: Light3D in preview.find_children("*", "Light3D", true, false):
+		_check(not light is DirectionalLight3D, "Unexpected directional light")
+		_check(light == lighting.key or not light.shadow_enabled, "Extra shadow pass")
+	for bay: Node3D in preview.get_node("Bays").get_children():
+		var torch := bay.get_node("Torch") as OmniLight3D
+		var cutoff := torch.distance_fade_begin + torch.distance_fade_length
+		_check(torch.distance_fade_enabled and cutoff <= 9.0,
+				"Distant torches should use baked light only")
+	var structure := preview.get_node("Bays/Section1/Stone/TorchHall") as MeshInstance3D
+	var shell := structure.mesh as ArrayMesh
+	_check(shell.get_surface_count() == 1, "Keep the corridor shell in one surface")
+	_check((shell.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0, "Missing baked light")
+	_check(structure.material_override is ShaderMaterial, "Missing baked stone shader")
+	_check(structure.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Static shadow pass")
+	var toggle := InputEventKey.new()
+	toggle.keycode = KEY_L
+	toggle.pressed = true
+	root.push_input(toggle, true)
+	_check(is_equal_approx(root.scaling_3d_scale, 0.8), "Low power should scale 3D rendering")
+	_check(not lighting.key.shadow_enabled and root.msaa_3d == Viewport.MSAA_DISABLED,
+			"Low power should skip live shadows and MSAA")
+	Input.action_press(&"move_forward")
+	for tick in 196:
+		if tick == 40:
+			Input.action_press(&"jump")
+		elif tick == 41:
+			Input.action_release(&"jump")
+		elif tick == 60:
+			_check(preview.runner.position.y > 0.8, "Runner should be airborne")
+			_check(is_zero_approx(lighting.position.y), "Lights should stay level during jumps")
+		await physics_frame
+	Input.action_release(&"move_forward")
+	_check(preview.runner.position.z < -17.0, "The preview should have a clear running lane")
+	_check(lighting.contact.visible, "Low power needs a contact shadow")
+	_check(is_equal_approx(lighting.position.z, preview.runner.position.z), "Lights fell behind")
+	root.push_input(toggle, true)
+	_check(is_equal_approx(root.scaling_3d_scale, 1.0), "Restore native resolution")
+	_check(lighting.key.shadow_enabled, "Restore live shadows")
+	preview.free()
+	if not failed:
+		print("Underground lighting, baked mesh, both quality modes and running lane passed")
+	quit(1 if failed else 0)
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failed = true

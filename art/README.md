@@ -74,3 +74,41 @@ Each [prop scene](../game/props/) has a `Node3D` root and one `Visual` child wit
 - The low scatter is for occasional use underfoot. The full skeleton and rib cage are taller. Leave clear space around pressure plates, trap warnings and jump landings when planning the layout.
 - The original Blender 5.3 sources use metres and face +Y. Export each file as GLB with Y up and the active `Pigment` vertex colours. The colours include baked shading. Keep the `Carved stone` material name and the Godot import mapping to [painted stone](../game/art/tomb_props/carved_stone.tres) to display them.
 - After import run `godot --headless --path . --script res://tests/tomb_props.gd` to check scale, pivots, paint and preview selection. Profile repeated instances before deciding how many to place in the maze.
+
+## Underground lighting
+
+Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move with WASD, jump with Space and restart with R. **L** switches quality and **H** hides the controls. The preview uses the existing runner and props in a separate, roofed passage. It leaves the playable maze and project settings alone.
+
+![Baked torchlight, guardian statues and the runner in the roofed passage](source/torch_hall.png)
+
+### Reusing the light rig
+
+- Each [torch bay](../game/lighting/torch_bay.tscn) spans 5 m along Z. Its pivot is the centre of the floor. Rotate alternate bays by 180° for the baked pattern. Supply separate floor and wall collisions. The bronze bowl faces into the corridor from the left wall at the default orientation.
+- One mesh surface carries the stonework and its direct and bounced torchlight. The in-game flame uses one additive quad. An unshadowed point light affects nearby objects and fades between 6 m and 9 m from the camera. The vertex colours keep the distant torchlight visible.
+- Use one [underground light rig](../game/lighting/underground_lighting.tscn) per view. Call `bind_actor()` after the character creates its meshes, then `follow(feet, floor_y)` as it moves. Keep just one active WorldEnvironment. The rig supplies cool ambient fill, a warm key spotlight and a blue rim spotlight. There is no sun.
+- Reserve visual layer 2 for the runner. Only that layer casts a live shadow or receives the rim. Layer 3 receives the guardian accents. The layers are independent of physics. The example uses one 512 × 512 positional shadow atlas, and the props have soft contact shadows.
+
+### Rebuilding the light bake
+
+The [Blender 5.3 source](source/torch_hall.blend) includes linked neighbouring bays to capture light across both seams. The [bake script](source/bake_torch_hall.py) uses CPU Cycles with three diffuse bounces, combines the illumination with the painted stone and exports one [24,120-triangle GLB](../game/art/lighting/torch_hall.glb). There are no lightmap textures. After moving the brazier, update the flame and point light in the Godot bay and rebake.
+
+```sh
+blender --background art/source/torch_hall.blend --python-exit-code 1 --python art/source/bake_torch_hall.py
+godot --headless --path . --editor --quit-after 240
+godot --headless --path . --fixed-fps 60 --script res://tests/underground_lighting.gd
+```
+
+### Comparing quality modes
+
+```sh
+godot --path . --disable-vsync --fixed-fps 60 --script res://tests/lighting_profile.gd
+```
+
+The profile repeats the same two-jump run with a fixed simulation step. It times rendered frames using the wall clock, discards a warm-up run per pass and measures 200 frames. Local results below are the median of three runs per mode on a GeForce MX330 (2 GB), Godot 4.7.2 Compatibility, 1280 × 800 viewport, VSync off.
+
+| Mode | 3D resolution | Runner shadows | Median of mean frame times | Peak draw calls |
+| --- | --- | --- | ---: | ---: |
+| Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.87 ms | 231 |
+| Low power | 1024 × 640, no MSAA | Contact | 3.62 ms | 170 |
+
+The 2D controls keep full resolution in both modes. Individual run times overlapped. These measurements cover the preview alone. Repeat the profile on the booth PC and test again after maze integration.
