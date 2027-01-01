@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/lighting/underground_lighting.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/lighting/contact_shadow.tscn" id="2"]
+
+[sub_resource type="Environment" id="Underground"]
+background_mode = 1
+background_color = Color(0.046, 0.03, 0.069, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.67, 0.93, 1)
+ambient_light_energy = 0.47
+reflected_light_source = 1
+
+[node name="UndergroundLighting" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Contact" parent="." instance=ExtResource("2")]
+
+[node name="Ambient" type="WorldEnvironment" parent="."]
+environment = SubResource("Underground")
+
+[node name="Key" type="SpotLight3D" parent="."]
+position = Vector3(-1.51, 3.68, 1.6)
+rotation_degrees = Vector3(-51, -30, 0)
+light_color = Color(1, 0.8, 0.54, 1)
+light_energy = 3.8
+light_bake_mode = 0
+shadow_enabled = true
+shadow_caster_mask = 2
+shadow_bias = 0.052
+shadow_normal_bias = 0.78
+spot_range = 7.1
+spot_angle = 39.0
+spot_angle_attenuation = 1.4
+
+[node name="Rim" type="SpotLight3D" parent="."]
+position = Vector3(1.69, 2.77, -0.63)
+rotation_degrees = Vector3(-39, 110, 0)
+light_color = Color(0.28, 0.8, 1, 1)
+light_energy = 6.2
+light_cull_mask = 2
+light_bake_mode = 0
+spot_range = 4.5
+spot_angle = 37.0

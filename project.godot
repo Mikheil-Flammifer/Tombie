@@ -59,20 +59,20 @@ play_again={
 ]
 }
 look_left={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":74)]
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":74), Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":-1.0)]
 }
 look_right={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":76)]
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":76), Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)]
 }
 look_up={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":73)]
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":73), Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":-1.0)]
 }
 look_down={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":75)]
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":75), Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)]
 }
 
 [layer_names]

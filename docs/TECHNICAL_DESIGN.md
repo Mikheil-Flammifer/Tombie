@@ -9,7 +9,8 @@
 | [Tomb](../game/tomb.gd) | Connects pickups, processes input, advances the run and resets for the next player |
 | [EscapeRun](../game/core/escape_run.gd) | Owns the clock, relic count, score and terminal outcome without depending on a scene tree |
 | [Maze](../game/levels/tomb.gd) | Builds the map, static collision, environment, spawn, relic locations and gate |
-| [Runner](../game/player/runner.gd) | Moves the character, applies gravity and controls the camera pivot and spring arm |
+| [Runner](../game/player/runner.gd) | Moves and animates the character, applies gravity and supports the tomb's optional camera |
+| [MovementPlayground](../game/movement_playground.gd) | Owns input, spawn, restart and the link between the runner and the [camera rig](../game/camera/README.md) |
 | [Adventurer](../game/player/adventurer.gd) | Builds and animates the human model independently of its collision capsule |
 | [PlayerTrigger](../game/interactables/player_trigger.tscn) | Detects players and emits the built-in body entry signal |
 | [Relic](../game/interactables/relic.gd) | Animates the crystal and its local light |
@@ -26,14 +27,16 @@
 
 Keep the root node, scene and script named for the feature. Place its private children underneath it. Give the root a small typed API and let the parent supply dependencies. A reusable scene should work without absolute tree paths or assumptions about siblings.
 
-The [runner scene](../game/player/runner.tscn) owns its body collider, a replaceable animated model and a camera on a spring arm. To add a pickup, instance `player_trigger.tscn`, size its scene-local shape, attach a visual child and connect `body_entered` in the parent. The trigger can also serve a pressure plate. Shared mesh data may be reused while mutable shapes and timers belong to each instance.
+The [runner body](../game/player/runner_body.tscn) owns its collider and replaceable animated model. The [tomb runner](../game/player/runner.tscn) inherits the body and adds a camera on a spring arm. The playground pairs the body with one independent camera rig.
+
+To add a pickup, instance `player_trigger.tscn`, size its scene-local shape, attach a visual child and connect `body_entered` in the parent. The trigger can also serve a pressure plate. Shared mesh data may be reused while mutable shapes and timers belong to each instance.
 
 ### Input actions
 
 | Input Map | Default keys |
 | --- | --- |
 | `move_forward`, `move_back`, `move_left`, `move_right` | W/S/A/D and arrows |
-| `look_up`, `look_down`, `look_left`, `look_right` | I/K/J/L |
+| `look_up`, `look_down`, `look_left`, `look_right` | I/K/J/L or right stick |
 | `jump`, `restart`, `play_again` | Space, R, Enter |
 | `ui_cancel` | Esc |
 
@@ -41,10 +44,10 @@ Mouse motion supplies continuous camera deltas. The overhead scene keeps the mos
 
 ### Using the runner in the movement course
 
-Instance [runner.tscn](../game/player/runner.tscn) on a World collider. Put its origin at floor height and call `reset_at(spawn)` on restart. Call one movement method per physics tick.
+Put the body's origin at floor height on a World collider. Pass a parent-local position and yaw in radians to `reset_at(spawn, yaw)`. The default yaw is zero. Reset an external rig with `rig.reset_view(runner.global_rotation.y)` after positioning the body. Call one movement method per physics tick.
 
 - `run_forward(steer, jump, delta)` drives the current game. Pass a steering value from −1 (left) to +1 (right) and a jump press for one tick. Zero steering keeps the runner moving at 6 m/s. The runner turns its heading and the current camera follows.
-- `move(input, jump, delta, camera_yaw)` supports free movement for isolated controller tests. The input is a two-axis vector. The optional world yaw is in radians and defaults to the runner’s heading. Use zero input while waiting for a run to start.
+- `move(input, jump, delta, camera_yaw)` rotates a two-axis input by the supplied world yaw in radians, defaulting to the runner’s heading. The [playground](../game/movement_playground.gd) supplies `rig.get_horizontal_yaw()` and passes `Vector2.UP` for nonstop running or `Vector2.ZERO` while waiting to start. Only the parent forwards mouse and stick input to the rig.
 
 The runner accepts a jump for 100 ms after stepping off a ledge and remembers a press for 120 ms before landing. At 60 physics ticks per second the [movement test](../tests/player_movement.gd) measured 1.26 m of height and 4.10 m of forward travel on level ground at full speed. Allow extra clearance when placing obstacles.
 

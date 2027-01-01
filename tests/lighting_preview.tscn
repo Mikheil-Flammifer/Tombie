@@ -1,0 +1,200 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/lighting/contact_shadow.tscn" id="shade"]
+[ext_resource type="Script" path="res://tests/lighting_preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/lighting/torch_bay.tscn" id="bay"]
+[ext_resource type="PackedScene" path="res://game/lighting/underground_lighting.tscn" id="lights"]
+[ext_resource type="PackedScene" path="res://game/player/runner_body.tscn" id="runner"]
+[ext_resource type="PackedScene" path="res://game/lighting/sanctuary_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://game/props/jackal_guardian.tscn" id="jackal"]
+[ext_resource type="PackedScene" path="res://game/props/falcon_guardian.tscn" id="falcon"]
+[ext_resource type="PackedScene" path="res://game/props/sun_sarcophagus.tscn" id="sun"]
+[ext_resource type="PackedScene" path="res://game/props/broken_sarcophagus.tscn" id="broken"]
+[ext_resource type="PackedScene" path="res://game/props/buried_ribs.tscn" id="ribs"]
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(5, 0.3, 30)
+
+[sub_resource type="BoxShape3D" id="Rail"]
+size = Vector3(1.65, 5, 30)
+
+[sub_resource type="BoxShape3D" id="Stop"]
+size = Vector3(5, 5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Plinth"]
+size = Vector3(1.46, 3.65, 1.05)
+
+[node name="LightingPreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Section1" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, 5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Section2" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, 0)
+
+[node name="Section3" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, -5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Section4" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, -10)
+
+[node name="Section5" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, -15)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Section6" parent="Bays" instance=ExtResource("bay")]
+position = Vector3(0, 0, -20)
+
+[node name="BackWall" parent="." instance=ExtResource("wall")]
+position = Vector3(0, 0, -22.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Set" type="Node3D" parent="."]
+
+[node name="Jackal" parent="Set" instance=ExtResource("jackal")]
+position = Vector3(-1.51, 0, -5)
+rotation_degrees = Vector3(0, 206, 0)
+
+[node name="Falcon" parent="Set" instance=ExtResource("falcon")]
+position = Vector3(1.51, 0, -10)
+rotation_degrees = Vector3(0, 154, 0)
+
+[node name="Sealed" parent="Set" instance=ExtResource("sun")]
+position = Vector3(2.28, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Open" parent="Set" instance=ExtResource("broken")]
+position = Vector3(-2.28, 0, -15)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Skull" parent="Set" instance=ExtResource("ribs")]
+position = Vector3(1.35, 0, -3.4)
+rotation_degrees = Vector3(0, 149, 0)
+
+[node name="Shrine" parent="Set" instance=ExtResource("sun")]
+position = Vector3(0, 0, -22.37)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Shadows" type="Node3D" parent="."]
+
+[node name="Jackal" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(-1.51, 0.013, -5)
+rotation_degrees = Vector3(0, 206, 0)
+scale = Vector3(2.72, 1, 2.02)
+
+[node name="Falcon" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(1.51, 0.013, -10)
+rotation_degrees = Vector3(0, 154, 0)
+scale = Vector3(2.72, 1, 2.02)
+
+[node name="Sealed" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(1.93, 0.013, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.8, 1, 1.38)
+
+[node name="Open" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(-1.93, 0.013, -15)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(1.89, 1, 1.46)
+
+[node name="Skull" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(1.35, 0.013, -3.4)
+rotation_degrees = Vector3(0, 149, 0)
+scale = Vector3(1.13, 1, 1.25)
+
+[node name="Shrine" parent="Shadows" instance=ExtResource("shade")]
+position = Vector3(0, 0.013, -21.96)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.92, 1, 1.56)
+
+[node name="ShrineLight" type="SpotLight3D" parent="."]
+position = Vector3(0.7, 3.65, -20.3)
+rotation_degrees = Vector3(-50, 24, 0)
+light_color = Color(0.35, 0.93, 0.88, 1)
+light_energy = 5.7
+light_bake_mode = 0
+spot_range = 5.9
+spot_angle = 32.0
+spot_angle_attenuation = 0.68
+
+[node name="JackalAccent" type="SpotLight3D" parent="."]
+position = Vector3(0.41, 3.83, -3)
+rotation_degrees = Vector3(-32, 42, 0)
+light_color = Color(1, 0.73, 0.43, 1)
+light_energy = 5.3
+light_cull_mask = 4
+light_bake_mode = 0
+spot_range = 5.8
+spot_angle = 34.0
+distance_fade_enabled = true
+distance_fade_begin = 12.5
+distance_fade_length = 4.0
+
+[node name="FalconAccent" type="SpotLight3D" parent="."]
+position = Vector3(-0.41, 3.83, -8)
+rotation_degrees = Vector3(-32, -42, 0)
+light_color = Color(1, 0.73, 0.43, 1)
+light_energy = 4.6
+light_cull_mask = 4
+light_bake_mode = 0
+spot_range = 5.8
+spot_angle = 34.0
+distance_fade_enabled = true
+distance_fade_begin = 12.5
+distance_fade_length = 4.0
+
+[node name="Passage" type="StaticBody3D" parent="."]
+
+[node name="Ground" type="CollisionShape3D" parent="Passage"]
+position = Vector3(0, -0.15, -7.5)
+shape = SubResource("Floor")
+
+[node name="Left" type="CollisionShape3D" parent="Passage"]
+position = Vector3(-2.12, 2.5, -7.5)
+shape = SubResource("Rail")
+
+[node name="Right" type="CollisionShape3D" parent="Passage"]
+position = Vector3(2.12, 2.5, -7.5)
+shape = SubResource("Rail")
+
+[node name="Jackal" type="CollisionShape3D" parent="Passage"]
+position = Vector3(-1.51, 1.825, -5)
+rotation_degrees = Vector3(0, 206, 0)
+shape = SubResource("Plinth")
+
+[node name="Falcon" type="CollisionShape3D" parent="Passage"]
+position = Vector3(1.51, 1.825, -10)
+rotation_degrees = Vector3(0, 154, 0)
+shape = SubResource("Plinth")
+
+[node name="Start" type="CollisionShape3D" parent="Passage"]
+position = Vector3(0, 2.5, 3.1)
+shape = SubResource("Stop")
+
+[node name="End" type="CollisionShape3D" parent="Passage"]
+position = Vector3(0, 2.5, -21.14)
+shape = SubResource("Stop")
+
+[node name="Runner" parent="." instance=ExtResource("runner")]
+
+[node name="Lighting" parent="." instance=ExtResource("lights")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 57.5
+far = 34.0
+near = 0.12
+rotation_degrees = Vector3(-8, 0, 0)
+
+[node name="Help" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 744.0
+theme_override_colors/font_color = Color(1, 0.88, 0.69, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.023, 0.04, 0.92)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
