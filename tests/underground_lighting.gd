@@ -36,6 +36,13 @@ func _verify() -> void:
 				"Distant torches should use baked light only")
 	_check_wall(preview.get_node("Bays/Section1/Stone/TorchHall"), Vector3.AXIS_Z)
 	_check_wall(preview.get_node("BackWall/Stone/Sanctuary"), Vector3.AXIS_X)
+	for name: String in ["WestWarden", "EastWarden"]:
+		var statue := preview.get_node("Set/" + name) as Node3D
+		var blocker := preview.get_node("Passage/" + name) as CollisionShape3D
+		var pedestal := blocker.shape as BoxShape3D
+		var foot := blocker.global_position - Vector3.UP * pedestal.size.y * 0.5
+		_check(statue.global_position.is_equal_approx(foot), name + " moved off its blocker")
+		_check(statue.global_basis.is_equal_approx(blocker.global_basis), name + " rotation mismatch")
 	var texture := Stone.get_shader_parameter(&"sandstone") as Texture2D
 	_check(texture != null, "Missing sandstone detail texture")
 	var toggle := InputEventKey.new()
@@ -77,6 +84,13 @@ func _check_wall(structure: MeshInstance3D, axis: int) -> void:
 	_check((attributes & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "Missing sandstone UVs")
 	_check(structure.material_override == Stone, "Walls should share the stone material")
 	_check(structure.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Static shadow pass")
+	if axis == Vector3.AXIS_Z:
+		# The collision rails cannot detect a misplaced arch in the visual mesh.
+		var vertices: PackedVector3Array = shell.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for point in vertices:
+			if absf(point.x) < 1.3 and point.y > 0.1 and point.y < 3.3:
+				_check(false, "Torch bay geometry intrudes on the jump path at %s" % point)
+				break
 
 
 func _check(ok: bool, message: String) -> void:

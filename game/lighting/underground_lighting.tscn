@@ -5,11 +5,17 @@
 
 [sub_resource type="Environment" id="Underground"]
 background_mode = 1
-background_color = Color(0.046, 0.03, 0.069, 1)
+background_color = Color(0.058, 0.067, 0.078, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.66, 0.67, 0.93, 1)
-ambient_light_energy = 0.47
+ambient_light_color = Color(0.63, 0.69, 0.75, 1)
+ambient_light_energy = 0.41
 reflected_light_source = 1
+fog_enabled = true
+fog_light_color = Color(0.29, 0.385, 0.46, 1)
+fog_light_energy = 0.81
+fog_density = 0.024
+adjustment_enabled = true
+adjustment_saturation = 0.63
 
 [node name="UndergroundLighting" type="Node3D"]
 script = ExtResource("1")
@@ -22,8 +28,8 @@ environment = SubResource("Underground")
 [node name="Key" type="SpotLight3D" parent="."]
 position = Vector3(-1.51, 3.68, 1.6)
 rotation_degrees = Vector3(-51, -30, 0)
-light_color = Color(1, 0.8, 0.54, 1)
-light_energy = 3.8
+light_color = Color(1, 0.879, 0.746, 1)
+light_energy = 2.15
 light_bake_mode = 0
 shadow_enabled = true
 shadow_caster_mask = 2
@@ -36,8 +42,8 @@ spot_angle_attenuation = 1.4
 [node name="Rim" type="SpotLight3D" parent="."]
 position = Vector3(1.69, 2.77, -0.63)
 rotation_degrees = Vector3(-39, 110, 0)
-light_color = Color(0.28, 0.8, 1, 1)
-light_energy = 6.2
+light_color = Color(0.64, 0.76, 0.87, 1)
+light_energy = 2.65
 light_cull_mask = 2
 light_bake_mode = 0
 spot_range = 4.5

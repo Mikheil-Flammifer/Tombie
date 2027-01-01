@@ -3,12 +3,15 @@ extends Node3D
 const Forms = preload("res://game/art/forms.gd")
 const SKIN := Color("bc714a")
 const HAIR := Color("2a1922")
-const TEAL := Color("138d98")
-const TRIM := Color("75e3d5")
-const RED := Color("e84124")
 const CLOTH := Color("27314a")
 const LEATHER := Color("59342b")
 const GOLD := Color("ffb543")
+
+@export_group("Clothing")
+@export var tunic_color := Color("138d98")
+@export var trim_color := Color("75e3d5")
+@export var scarf_color := Color("e84124")
+@export var scarf_edge_color := Color("ff662d")
 
 var _hips := Node3D.new()
 var _chest := Node3D.new()
@@ -69,7 +72,7 @@ func _torso() -> void:
 		Vector4(-0.09, 0.205, 0.145, 0), Vector4(0.14, 0.158, 0.119, 0),
 		Vector4(0.39, 0.223, 0.155, -0.018), Vector4(0.495, 0.23, 0.12, 0),
 		Vector4(0.57, 0.095, 0.095, 0)
-	]), TEAL, Vector3.ZERO)
+	]), tunic_color, Vector3.ZERO)
 	_detail(_chest, Vector3(0, 0.062, 0), Vector3(0.38, 0.084, 0.283), LEATHER)
 	_detail(_chest, Vector3(0, 0.062, -0.147), Vector3(0.10, 0.063, 0.018), GOLD)
 	_detail(_chest, Vector3(0.2, 0.025, 0.05), Vector3(0.105, 0.15, 0.135), Color("995230"))
@@ -85,9 +88,9 @@ func _torso() -> void:
 		_detail(_chest, Vector3(side * 0.096, 0.305, 0.254), Vector3(0.025, 0.299, 0.036), Color("43232a"))
 	_detail(_chest, Vector3(0, 0.316, 0.276), Vector3(0.06, 0.06, 0.018), GOLD).rotation.z = PI / 4
 	_band(_chest, 0.528, 0.108, 0.085, SKIN)
-	_band(_chest, 0.515, 0.078, 0.159, RED)
-	_band(_chest, 0.57, 0.035, 0.15, Color("ff662d"))
-	_detail(_scarf, Vector3(-0.066, -0.17, 0.081), Vector3(0.113, 0.39, 0.028), RED).rotation = Vector3(-0.45, 0, -0.37)
+	_band(_chest, 0.515, 0.078, 0.159, scarf_color)
+	_band(_chest, 0.57, 0.035, 0.15, scarf_edge_color)
+	_detail(_scarf, Vector3(-0.066, -0.17, 0.081), Vector3(0.113, 0.39, 0.028), scarf_color).rotation = Vector3(-0.45, 0, -0.37)
 	_detail(_scarf, Vector3(-0.125, -0.29, 0.145), Vector3(0.114, 0.023, 0.03), GOLD).rotation = Vector3(-0.45, 0, -0.37)
 
 
@@ -107,7 +110,7 @@ func _face() -> void:
 		_detail(_head, Vector3(0.052 * side, 0.114, -0.134), Vector3(0.055, 0.012, 0.018), HAIR)
 	_detail(_head, Vector3(0, 0.049, -0.143), Vector3(0.032, 0.042, 0.03), SKIN)
 	_detail(_head, Vector3(0, 0.013, -0.134), Vector3(0.048, 0.009, 0.009), LEATHER)
-	_band(_head, 0.145, 0.038, 0.162, RED)
+	_band(_head, 0.145, 0.038, 0.162, scarf_color)
 	_part(_head, Forms.loft([
 		Vector4(-0.083, 0.05, 0.047, 0), Vector4(-0.03, 0.096, 0.094, 0),
 		Vector4(0.042, 0.094, 0.084, 0), Vector4(0.085, 0.05, 0.046, 0)
@@ -128,8 +131,8 @@ func _limb_pair(side: int) -> void:
 	_elbows.append(elbow)
 	arm.rotation.z = side * 0.12
 	_band(arm, -0.335, 0.25, 0.058, SKIN)
-	_band(arm, -0.194, 0.241, 0.086, TEAL)
-	_band(arm, -0.195, 0.038, 0.088, TRIM)
+	_band(arm, -0.194, 0.241, 0.086, tunic_color)
+	_band(arm, -0.195, 0.038, 0.088, trim_color)
 	_band(elbow, -0.252, 0.283, 0.055, SKIN)
 	_band(elbow, -0.26, 0.147, 0.06, LEATHER)
 	_band(elbow, -0.141, 0.021, 0.063, GOLD)

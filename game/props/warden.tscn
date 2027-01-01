@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/art/tomb_props/warden.glb" id="1_model"]
+[ext_resource type="Shader" path="res://game/lighting/limestone.gdshader" id="2_stone"]
+[ext_resource type="Texture2D" path="res://game/art/lighting/sandstone.png" id="3_grain"]
+
+[sub_resource type="ShaderMaterial" id="Limestone"]
+shader = ExtResource("2_stone")
+shader_parameter/sandstone = ExtResource("3_grain")
+
+[node name="Warden" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1_model")]
+
+[node name="Warden" parent="Visual" index="0"]
+material_override = SubResource("Limestone")
+cast_shadow = 0
+
+[editable path="Visual"]

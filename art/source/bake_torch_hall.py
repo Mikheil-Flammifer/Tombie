@@ -46,7 +46,7 @@ def bake_object(hall, filename):
         albedo = paint[loop.vertex_index].color
         irradiance = light[loop.index].color
         rgb = []
-        for base, illumination, fill in zip(albedo, irradiance, (0.024, 0.039, 0.095)):
+        for base, illumination, fill in zip(albedo, irradiance, (0.032, 0.043, 0.057)):
             radiance = base * (illumination + fill)
             rgb.append((radiance / (radiance + 0.44)) ** 0.5)
         light[loop.index].color = (*rgb, 1.0)
