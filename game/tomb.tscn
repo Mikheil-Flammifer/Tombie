@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/levels/tomb.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/player/runner.tscn" id="3"]
 [ext_resource type="Script" path="res://game/ui/tomb_hud.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/lighting/underground_lighting.tscn" id="5"]
 
 [node name="Tomb" type="Node3D"]
 script = ExtResource("1")
@@ -13,5 +14,22 @@ script = ExtResource("2")
 
 [node name="Runner" parent="." instance=ExtResource("3")]
 
+[node name="Adventurer" parent="Runner" index="1"]
+tunic_color = Color(0.224, 0.39, 0.419, 1)
+trim_color = Color(0.662, 0.691, 0.631, 1)
+scarf_color = Color(0.615, 0.232, 0.151, 1)
+scarf_edge_color = Color(0.752, 0.361, 0.235, 1)
+
+[node name="Arm" parent="Runner/Pivot" index="0"]
+spring_length = 4.05
+
+[node name="Camera" parent="Runner/Pivot/Arm" index="0"]
+fov = 60.0
+far = 85.0
+
+[node name="Lighting" parent="." instance=ExtResource("5")]
+
 [node name="HUD" type="Node2D" parent="."]
 script = ExtResource("4")
+
+[editable path="Runner"]

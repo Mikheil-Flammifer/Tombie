@@ -41,6 +41,36 @@ func _steer_to(x: int, y: int) -> void:
 		_check(runner.position.distance_to(goal) < radius, "Blocked at %s on way to %s" % [runner.position, goal])
 
 
+func _check_crypt() -> void:
+	_check(_game.find_children("*", "DirectionalLight3D", true, false).is_empty(), "Underground maze has no sun")
+	_check(_game.find_children("*", "WorldEnvironment", true, false).size() == 1, "One crypt environment")
+	var floors: Dictionary[Vector2i, bool] = {}
+	var gates := 0
+	var statues := 0
+	for piece: Node3D in _game.maze.get_children():
+		if piece.scene_file_path == Maze.EXIT.resource_path:
+			gates += 1
+			_check(piece.position.distance_to(_game.maze.gate) < 1.1, "Gate visual and escape point separated")
+		if piece.scene_file_path == Maze.WARDEN.resource_path:
+			statues += 1
+		if piece.scene_file_path in [Maze.BAY.resource_path, Maze.CROSSING.resource_path]:
+			var offset := (piece.position - _game.maze.cell_position(0, 0)) / Maze.CELL
+			var cell := Vector2i(roundi(offset.x), roundi(offset.z))
+			_check(not floors.has(cell), "Overlapping floor at %s" % cell)
+			floors[cell] = true
+	_check(gates == 1 and statues > 0, "Missing gate or wardens")
+	for y in Maze.MAP.size():
+		for x in Maze.MAP[y].length():
+			_check(floors.has(Vector2i(x, y)) == (Maze.MAP[y][x] != "#"), "Map and crypt floors differ")
+	var toggle := InputEventKey.new()
+	toggle.keycode = KEY_F3
+	toggle.pressed = true
+	root.push_input(toggle, true)
+	_check(not _game.lighting.key.shadow_enabled and is_equal_approx(root.scaling_3d_scale, 0.8), "Low power")
+	root.push_input(toggle, true)
+	_check(_game.lighting.key.shadow_enabled and is_equal_approx(root.scaling_3d_scale, 1.0), "Standard lighting")
+
+
 func _test() -> void:
 	var scene: PackedScene = load(ProjectSettings.get_setting("application/run/main_scene"))
 	_game = scene.instantiate() as Tomb
@@ -53,6 +83,7 @@ func _test() -> void:
 		await physics_frame
 	_check(_game.run.remaining == 120 and _game.runner.is_on_floor(), "Idle spawn on the floor")
 	_check(_game.runner.model.visible, "Runner in view")
+	_check_crypt()
 	Input.action_press(&"jump")
 	await physics_frame
 	Input.action_release(&"jump")
@@ -103,6 +134,7 @@ func _test() -> void:
 			quit(1)
 			return
 	_check(_game.run.collected == 3, "Collected each relic exactly once")
+	_check(_game.lighting.position.distance_to(_game.runner.position) < 0.05, "Lighting follows the runner")
 	_check(_game.run.state == EscapeRun.State.ESCAPED, "Reached the gate")
 	var score := _game.run.score
 	_game.run.try_escape()

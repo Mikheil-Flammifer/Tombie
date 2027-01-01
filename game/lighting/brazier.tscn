@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/lighting/flame.gdshader" id="3_flame"]
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("3_flame")
+
+[sub_resource type="QuadMesh" id="Billboard"]
+material = SubResource("Flame")
+size = Vector2(1.94, 1.94)
+
+[node name="Torch" type="OmniLight3D"]
+position = Vector3(-1.81, 2.716, 0)
+light_color = Color(1, 0.78, 0.55, 1)
+light_energy = 0.79
+light_bake_mode = 0
+omni_range = 5.1
+distance_fade_enabled = true
+distance_fade_begin = 6.0
+distance_fade_length = 3.0
+
+[node name="Fire" type="MeshInstance3D" parent="."]
+position = Vector3(-0.114, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Billboard")

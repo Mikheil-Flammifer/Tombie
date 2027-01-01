@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/art/lighting/torch_wall.glb" id="1_shell"]
+[ext_resource type="ShaderMaterial" path="res://game/lighting/baked_stone.tres" id="2_stone"]
+[ext_resource type="PackedScene" path="res://game/lighting/brazier.tscn" id="3_light"]
+
+[node name="TorchWall" type="Node3D"]
+
+[node name="Stone" parent="." instance=ExtResource("1_shell")]
+
+[node name="TorchWall" parent="Stone" index="0"]
+material_override = ExtResource("2_stone")
+cast_shadow = 0
+lod_bias = 0.55
+
+[node name="Torch" parent="." instance=ExtResource("3_light")]
+
+[editable path="Stone"]

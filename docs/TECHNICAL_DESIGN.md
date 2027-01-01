@@ -8,7 +8,8 @@
 | --- | --- |
 | [Tomb](../game/tomb.gd) | Connects pickups, processes input, advances the run and resets for the next player |
 | [EscapeRun](../game/core/escape_run.gd) | Owns the clock, relic count, score and terminal outcome without depending on a scene tree |
-| [Maze](../game/levels/tomb.gd) | Builds the map, static collision, environment, spawn, relic locations and gate |
+| [Maze](../game/levels/tomb.gd) | Assembles crypt bays and crossings, collision, occluders, spawn, relic locations and gate |
+| [Underground lighting](../game/lighting/underground_lighting.gd) | Shares the environment, actor lighting, shadow budget and low-power mode between the main maze and corridor preview |
 | [Runner](../game/player/runner.gd) | Moves and animates the character, applies gravity and supports the tomb's optional camera |
 | [MovementPlayground](../game/movement_playground.gd) | Owns input, spawn, restart and the link between the runner and the [camera rig](../game/camera/README.md) |
 | [Adventurer](../game/player/adventurer.gd) | Builds and animates the human model independently of its collision capsule |

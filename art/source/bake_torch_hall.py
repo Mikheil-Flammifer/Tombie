@@ -1,4 +1,4 @@
-"""Rebuild the torch bay and shrine wall from torch_hall.blend in Blender 5.3.
+"""Bake torch_hall.blend or crypt_crossing.blend in Blender 5.3.
 
 Run Blender with the .blend as input and --background --python-exit-code 1
 --python art/source/bake_torch_hall.py. An optional -- N sets a preview sample count.
@@ -63,5 +63,9 @@ def bake_object(hall, filename):
     hall.location = offset
 
 
-bake_object(scene.objects["TorchHall"], "torch_hall.glb")
-bake_object(scene.objects["Sanctuary"], "sanctuary.glb")
+if "CryptCrossing" in scene.objects:
+    bake_object(scene.objects["CryptCrossing"], "crypt_crossing.glb")
+    bake_object(scene.objects["TorchWall"], "torch_wall.glb")
+else:
+    bake_object(scene.objects["TorchHall"], "torch_hall.glb")
+    bake_object(scene.objects["Sanctuary"], "sanctuary.glb")

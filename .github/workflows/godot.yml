@@ -44,4 +44,5 @@ jobs:
           check_godot --fixed-fps 60 --script res://tests/playground_integration.gd
           check_godot --fixed-fps 60 --script res://tests/skeleton_pursuit.gd
           check_godot --fixed-fps 60 --script res://tests/trap_trial.gd
+          check_godot --fixed-fps 60 --script res://tests/underground_lighting.gd
           check_godot --fixed-fps 60 --script res://tests/tomb.gd

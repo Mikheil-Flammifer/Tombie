@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/lighting/underground_lighting.tscn" id="lights"]
 [ext_resource type="PackedScene" path="res://game/player/runner_body.tscn" id="runner"]
 [ext_resource type="PackedScene" path="res://game/lighting/sanctuary_wall.tscn" id="wall"]
-[ext_resource type="PackedScene" path="res://game/props/warden.tscn" id="warden"]
+[ext_resource type="PackedScene" path="res://game/levels/crypt_warden.tscn" id="warden"]
 [ext_resource type="PackedScene" path="res://game/props/buried_ribs.tscn" id="ribs"]
 
 [sub_resource type="BoxShape3D" id="Floor"]
@@ -17,9 +17,6 @@ size = Vector3(1.05, 5, 30)
 
 [sub_resource type="BoxShape3D" id="Stop"]
 size = Vector3(5, 5, 0.3)
-
-[sub_resource type="BoxShape3D" id="Plinth"]
-size = Vector3(1.28, 2.88, 1.09)
 
 [node name="LightingPreview" type="Node3D"]
 script = ExtResource("1")
@@ -67,56 +64,10 @@ rotation_degrees = Vector3(0, 149, 0)
 
 [node name="Shadows" type="Node3D" parent="."]
 
-[node name="WestWarden" parent="Shadows" instance=ExtResource("shade")]
-position = Vector3(-1.69, 0.013, -5)
-rotation_degrees = Vector3(0, 219, 0)
-scale = Vector3(2.31, 1, 1.96)
-
-[node name="EastWarden" parent="Shadows" instance=ExtResource("shade")]
-position = Vector3(1.69, 0.013, -10)
-rotation_degrees = Vector3(0, 141, 0)
-scale = Vector3(2.31, 1, 1.96)
-
 [node name="Skull" parent="Shadows" instance=ExtResource("shade")]
 position = Vector3(1.55, 0.013, -3.73)
 rotation_degrees = Vector3(0, 149, 0)
 scale = Vector3(1.13, 1, 1.25)
-
-[node name="GateLight" type="SpotLight3D" parent="."]
-position = Vector3(0.7, 3.65, -20.3)
-rotation_degrees = Vector3(-50, 24, 0)
-light_color = Color(0.68, 0.76, 0.84, 1)
-light_energy = 3.0
-light_bake_mode = 0
-spot_range = 5.9
-spot_angle = 32.0
-spot_angle_attenuation = 0.68
-
-[node name="WestWardenAccent" type="SpotLight3D" parent="."]
-position = Vector3(0.41, 3.83, -3)
-rotation_degrees = Vector3(-32, 42, 0)
-light_color = Color(1, 0.895, 0.782, 1)
-light_energy = 6.2
-light_cull_mask = 4
-light_bake_mode = 0
-spot_range = 5.8
-spot_angle = 34.0
-distance_fade_enabled = true
-distance_fade_begin = 12.5
-distance_fade_length = 4.0
-
-[node name="EastWardenAccent" type="SpotLight3D" parent="."]
-position = Vector3(-0.41, 3.83, -8)
-rotation_degrees = Vector3(-32, -42, 0)
-light_color = Color(1, 0.895, 0.782, 1)
-light_energy = 6.2
-light_cull_mask = 4
-light_bake_mode = 0
-spot_range = 5.8
-spot_angle = 34.0
-distance_fade_enabled = true
-distance_fade_begin = 12.5
-distance_fade_length = 4.0
 
 [node name="Passage" type="StaticBody3D" parent="."]
 
@@ -131,16 +82,6 @@ shape = SubResource("Rail")
 [node name="Right" type="CollisionShape3D" parent="Passage"]
 position = Vector3(2.12, 2.5, -7.5)
 shape = SubResource("Rail")
-
-[node name="WestWarden" type="CollisionShape3D" parent="Passage"]
-position = Vector3(-1.69, 1.44, -5)
-rotation_degrees = Vector3(0, 219, 0)
-shape = SubResource("Plinth")
-
-[node name="EastWarden" type="CollisionShape3D" parent="Passage"]
-position = Vector3(1.69, 1.44, -10)
-rotation_degrees = Vector3(0, 141, 0)
-shape = SubResource("Plinth")
 
 [node name="Start" type="CollisionShape3D" parent="Passage"]
 position = Vector3(0, 2.5, 3.1)

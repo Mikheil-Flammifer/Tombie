@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/art/lighting/crypt_crossing.glb" id="1_shell"]
+[ext_resource type="ShaderMaterial" path="res://game/lighting/baked_stone.tres" id="2_stone"]
+
+[node name="CryptCrossing" type="Node3D"]
+
+[node name="Stone" parent="." instance=ExtResource("1_shell")]
+
+[node name="CryptCrossing" parent="Stone" index="0"]
+material_override = ExtResource("2_stone")
+cast_shadow = 0
+lod_bias = 0.55
+
+[editable path="Stone"]

@@ -13,6 +13,7 @@ shader_parameter/sandstone = ExtResource("3_grain")
 [node name="Visual" parent="." instance=ExtResource("1_model")]
 
 [node name="Warden" parent="Visual" index="0"]
+layers = 5
 material_override = SubResource("Limestone")
 cast_shadow = 0
 

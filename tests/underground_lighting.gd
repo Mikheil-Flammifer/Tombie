@@ -37,8 +37,8 @@ func _verify() -> void:
 	_check_wall(preview.get_node("Bays/Section1/Stone/TorchHall"), Vector3.AXIS_Z)
 	_check_wall(preview.get_node("BackWall/Stone/Sanctuary"), Vector3.AXIS_X)
 	for name: String in ["WestWarden", "EastWarden"]:
-		var statue := preview.get_node("Set/" + name) as Node3D
-		var blocker := preview.get_node("Passage/" + name) as CollisionShape3D
+		var statue := preview.get_node("Set/" + name + "/Warden") as Node3D
+		var blocker := preview.get_node("Set/" + name + "/Blocker") as CollisionShape3D
 		var pedestal := blocker.shape as BoxShape3D
 		var foot := blocker.global_position - Vector3.UP * pedestal.size.y * 0.5
 		_check(statue.global_position.is_equal_approx(foot), name + " moved off its blocker")

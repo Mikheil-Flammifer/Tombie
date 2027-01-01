@@ -77,7 +77,7 @@ Each [prop scene](../game/props/) has a `Node3D` root and one `Visual` child wit
 
 ## Underground lighting
 
-Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move with WASD, jump with Space and restart with R. **L** switches quality and **H** hides the controls. This standalone crypt preview uses a muted slate tunic and a rust scarf. The runner keeps its default colours in other scenes. **F5** still starts the original maze.
+Press **F5** to play the crypt maze and **F3** to toggle low-power lighting. For a close look at individual props, open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move with WASD, jump with Space and restart with R. In the preview **L** switches quality and **H** hides the controls. Both scenes use the muted slate tunic and rust scarf.
 
 ![A vaulted crypt with hooded wardens, iron braziers and a candlelit gate](source/torch_hall.png)
 
@@ -89,6 +89,8 @@ Open [LightingPreview](../tests/lighting_preview.tscn) and press **F6**. Move wi
 - Reserve visual layer 2 for the runner. Only that layer casts a live shadow or receives the rim. Layer 3 receives the guardian accents. The layers are independent of physics. The example uses one 512 × 512 positional shadow atlas, and the props have soft contact shadows.
 
 ### Crypt walls and wardens
+
+The [main maze](../game/levels/tomb.gd) scales the 5 m kit horizontally onto its 5.4 m grid. A straight bay has two permanent side walls. Turns, junctions and ends use an open [crossing](../game/lighting/crypt_crossing.tscn) with a separate [torch wall](../game/lighting/torch_wall.tscn) on each blocked edge. The wall faces inward from local −X. The north wall of the exit cell holds the gate. The [crossing source](source/crypt_crossing.blend) includes both the vault and the wall for baking.
 
 The [vaulted bay](../game/art/lighting/torch_hall.glb) contains 30,372 triangles. Arched recesses, stone piers and ivy frame an open central lane. The [iron gate](../game/lighting/sanctuary_wall.tscn) closes a 5 m passage with 11,268 triangles in the wall mesh and six small candle quads. Face its local −Z into the corridor.
 
@@ -103,6 +105,7 @@ The [Blender 5.3 source](source/torch_hall.blend) includes linked neighbouring b
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python art/source/sandstone.py
 blender --background art/source/torch_hall.blend --python-exit-code 1 --python art/source/bake_torch_hall.py
+blender --background art/source/crypt_crossing.blend --python-exit-code 1 --python art/source/bake_torch_hall.py
 godot --headless --path . --editor --quit-after 240
 godot --headless --path . --fixed-fps 60 --script res://tests/underground_lighting.gd
 ```
@@ -120,4 +123,6 @@ The profile repeats the same two-jump run with a fixed simulation step. It times
 | Standard | 1280 × 800, 2× MSAA | Dynamic and contact | 3.97 ms | 149 |
 | Low power | 1024 × 640, no MSAA | Contact | 3.51 ms | 88 |
 
-The 2D controls keep full resolution in both modes. Individual run times overlapped. These measurements cover the preview alone. Repeat the profile on the booth PC and test again after maze integration.
+The 2D controls keep full resolution in both modes. Individual run times overlapped. These measurements cover the preview alone. Repeat the profile on the booth PC.
+
+The integrated maze also completed the [three-relic route](../tests/tomb.gd) with graphics enabled on the same MX330. With VSync off and a fixed 60 Hz simulation, one run per mode measured 3.86 ms median and 5.51 ms at the 95th percentile in standard mode, and 3.32 ms median and 4.80 ms at the 95th percentile in low-power mode. Each sample covered 2,347 frames after warm-up.

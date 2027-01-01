@@ -11,9 +11,6 @@ const Runner = preload("res://game/player/runner.gd")
 
 
 func _ready() -> void:
-	var viewport := get_viewport()
-	viewport.positional_shadow_atlas_size = 512
-	viewport.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
 	lighting.bind_actor(runner.model)
 	for mesh: MeshInstance3D in $Set.find_children("*", "MeshInstance3D", true, false):
 		mesh.set_layer_mask_value(3, true)
@@ -38,8 +35,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_low_power(enabled: bool) -> void:
 	lighting.set_low_power(enabled)
-	get_viewport().scaling_3d_scale = 0.8 if enabled else 1.0
-	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if enabled else Viewport.MSAA_2X
 	var mode := "Low power" if enabled else "Standard"
 	help.text = "WASD   Move      Space   Jump      R   Reset      L   Lighting (%s)      H   Hide help" % mode
 

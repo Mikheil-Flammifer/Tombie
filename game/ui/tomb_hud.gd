@@ -2,10 +2,10 @@ extends Node2D
 
 const Maze = preload("res://game/levels/tomb.gd")
 const EscapeRun = preload("res://game/core/escape_run.gd")
-const GOLD := Color("ffcb68")
-const MINT := Color("4af2dc")
-const IVORY := Color("fff3dc")
-const INK := Color("0b101dea")
+const GOLD := Color("e4c58e")
+const MINT := Color("accac9")
+const IVORY := Color("ede9de")
+const INK := Color("14171be0")
 const MAP_CENTER := Vector2(1117, 637)
 const TILE := 10.0
 
@@ -96,8 +96,9 @@ func _draw() -> void:
 		_label("Enter   /   Play again", Vector2(640, 474), 19, MINT)
 	elif run.state == EscapeRun.State.READY:
 		draw_rect(Rect2(304, 688, 672, 84), INK)
-		_label("Find three gold relics and reach the turquoise gate", Vector2(640, 712), 21, GOLD)
-		_label("W   Start run      •      A / D   Steer      •      Space   Jump      •      R   Restart", Vector2(640, 747), 16, IVORY)
+		var goal := "Find three gold relics and reach the iron gate"
+		_label(_text if _time > 0 and _text != "" else goal, Vector2(640, 712), 21, GOLD)
+		_label("W   Run    •    A / D   Steer    •    Space   Jump    •    R   Restart    •    F3   Lighting", Vector2(640, 747), 16, IVORY)
 	elif _time > 0 and _text != "":
 		draw_rect(Rect2(422, 708, 436, 54), INK)
 		_label(_text, Vector2(640, 735), 20, GOLD)

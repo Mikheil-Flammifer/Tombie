@@ -2,6 +2,7 @@ extends Node3D
 
 const Maze = preload("res://game/levels/tomb.gd")
 const Runner = preload("res://game/player/runner.gd")
+const UndergroundLighting = preload("res://game/lighting/underground_lighting.gd")
 const HUD = preload("res://game/ui/tomb_hud.gd")
 const EscapeRun = preload("res://game/core/escape_run.gd")
 const Relic = preload("res://game/interactables/relic.gd")
@@ -9,6 +10,7 @@ const TRIGGER = preload("res://game/interactables/player_trigger.tscn")
 
 @onready var maze: Maze = $Maze
 @onready var runner: Runner = $Runner
+@onready var lighting: UndergroundLighting = $Lighting
 @onready var hud: HUD = $HUD
 var run: EscapeRun
 var pickups: Array[Area3D] = []
@@ -17,6 +19,7 @@ var _wait_for_release := false
 
 
 func _ready() -> void:
+	lighting.bind_actor(runner.model)
 	for center in maze.relics:
 		var area := TRIGGER.instantiate() as Area3D
 		area.position = center + Vector3.UP
@@ -43,6 +46,7 @@ func restart() -> void:
 	_result_time = 0.0
 	_wait_for_release = _start_input_held()
 	runner.reset_at(maze.spawn)
+	_update_lighting()
 	for area in pickups:
 		area.show()
 	hud.run = run
@@ -50,7 +54,10 @@ func restart() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"restart") or (run.finished() and event.is_action_pressed(&"play_again")):
+	if event is InputEventKey and event.keycode == KEY_F3 and event.pressed and not event.echo:
+		lighting.set_low_power(lighting.key.shadow_enabled)
+		hud.notice("Standard lighting" if lighting.key.shadow_enabled else "Low-power lighting")
+	elif event.is_action_pressed(&"restart") or (run.finished() and event.is_action_pressed(&"play_again")):
 		restart()
 	elif event.is_action_pressed(&"ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -63,6 +70,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _start_input_held() -> bool:
 	return (Input.is_action_pressed(&"move_forward") or Input.is_action_pressed(&"jump")
 			or Input.is_action_pressed(&"move_left") or Input.is_action_pressed(&"move_right"))
+
+
+func _update_lighting() -> void:
+	lighting.rotation.y = runner.rotation.y
+	lighting.follow(runner.global_position, 0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -82,10 +94,12 @@ func _physics_process(delta: float) -> void:
 	run.advance(delta, Input.is_action_pressed(&"move_forward") or steer != 0.0 or jump)
 	if run.state == EscapeRun.State.READY:
 		runner.move(Vector2.ZERO, false, delta)
+		_update_lighting()
 		return
 	if run.finished():
 		return
 	runner.run_forward(steer, jump, delta)
+	_update_lighting()
 	if runner.position.distance_to(maze.gate) < 2.3:
 		run.try_escape()
 		if not run.finished():

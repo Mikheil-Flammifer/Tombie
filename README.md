@@ -1,10 +1,12 @@
 # Tombie
 
-A third-person maze escape for [Cloud9 × JetBrains, Category 3](https://cloud9.devpost.com/details/submission-specifics). Run through a torchlit stone maze, collect three gold relics and reach the turquoise gate before the two-minute clock expires.
+A third-person maze escape for [Cloud9 × JetBrains, Category 3](https://cloud9.devpost.com/details/submission-specifics). Run through a vaulted crypt, collect three gold relics and reach the candlelit iron gate before the two-minute clock expires.
 
 ## Play the 3D maze
 
-Open `project.godot` in [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) and press **F5**, or run `godot --path .` from the project root. The demo runs offline and generates the adventurer and tomb geometry in Godot.
+![The playable crypt maze with a hooded warden, the first relic and the route map](art/source/crypt_maze.png)
+
+Open `project.godot` in [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) and press **F5**, or run `godot --path .` from the project root. The game assembles [Blender-built crypt modules](art/README.md#crypt-walls-and-wardens) from the maze grid and runs offline. Press **F3** to switch between standard and low-power lighting.
 
 | Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
